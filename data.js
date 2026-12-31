@@ -8,6 +8,7 @@ const RENTAL = {
   // Warna tulisan di atas kedua warna ini menyesuaikan sendiri.
   warna: '#e8e4dd', // bidang besar di belakang mobil
   tombol: '#6d6459', // tombol utama
+  aksen: '#d4472f', // garis miring dan detail kecil
   url: '', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
   // Nomor WhatsApp. Kalau kosong, pengirim memilih sendiri kontaknya.
   wa: '087776999370',

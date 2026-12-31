@@ -96,7 +96,7 @@
     const total = (m.harga + (sopir ? RENTAL.sopirPerHari : 0)) * s.hari;
     $('nama').textContent = `${m.merek} ${m.nama}`;
     $('harga').textContent = rp(m.harga);
-    $('spek').innerHTML = [J(m.kursi, 'kursi'), trans, m.bbm, J(m.koper, 'koper')].map(x => `<li>${aman(x)}</li>`).join('');
+    $('spek').innerHTML = [['kursi', J(m.kursi, 'kursi')], ['transmisi', trans], ['bbm', m.bbm], ['koper', J(m.koper, 'koper')]].map(([k, x]) => `<li>${ikon(k)}${aman(x)}</li>`).join('');
     $('hitung').textContent = `${i + 1} / ${daftar.length}`;
     $('prev').disabled = i === 0;
     $('next').disabled = i === daftar.length - 1;

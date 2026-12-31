@@ -7,7 +7,7 @@ Menu, footer, pilihan bahasa, dan detail mobil dibuat sekali di `situs.js` untuk
 ## Membuat website untuk rental baru
 
 1. Salin semua file.
-2. Isi `data.js`: nama, dua warna (`warna` dan `tombol`), nomor WhatsApp, email, alamat, titik peta, armada, harga, layanan, tujuan perjalanan, pelanggan, dan tanya jawab. Logo di `PELANGGAN` adalah contoh karangan; ganti dengan pelanggan asli yang sudah memberi izin.
+2. Isi `data.js`: nama, tiga warna (`warna`, `tombol`, `aksen`), nomor WhatsApp, email, alamat, titik peta, armada, harga, layanan, tujuan perjalanan, pelanggan, dan tanya jawab. Logo di `PELANGGAN` adalah contoh karangan; ganti dengan pelanggan asli yang sudah memberi izin.
 3. Taruh foto mobil berlatar transparan (WebP) di folder `foto`. Mobil tanpa foto memakai ilustrasi dari `gambar.js`.
 4. Ganti `bagikan.jpg` (1200x630), yaitu gambar yang muncul saat link dibagikan di WhatsApp.
 5. Jalankan `node siapkan.mjs` untuk mengisi judul, deskripsi, ikon, dan info Google.

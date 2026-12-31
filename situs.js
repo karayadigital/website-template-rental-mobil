@@ -7,6 +7,15 @@ const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 const nomor = RENTAL.wa.replace(/\D/g, '').replace(/^0/, '62');
 const wa = pesan => `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`;
 const gambar = (m, segera) => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false" loading="${segera ? 'eager' : 'lazy'}" decoding="async">` : gambarMobil(m);
+const IKON = {
+  kursi: 'M7 4v8a2 2 0 002 2h7l1 6M7 14l-1 6M10 9h5',
+  transmisi: 'M6 5v14M12 5v14M18 5v7H6',
+  bbm: 'M5 20V5a1 1 0 011-1h7a1 1 0 011 1v15M4 20h11M8 8h3M14 11h2a2 2 0 012 2v3a1.500 1.500 0 003 0V9l-3-3',
+  koper: 'M5 8h14v11H5zM9 8V5h6v3M9 12v3M15 12v3',
+  mesin: 'M4 10v6M4 13h3M7 9h4V6h4M9 6h4M11 9h5l2 3h2v5h-2l-2 2H9l-2-3z',
+  tenaga: 'M13 3L6 13h5l-1 8 8-11h-5z',
+};
+const ikon = n => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[n]}"/></svg>`;
 const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}">${gambar(m)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
@@ -17,6 +26,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
   gaya.setProperty('--merek', RENTAL.warna);
   gaya.setProperty('--di-merek', tulisan(RENTAL.warna));
   gaya.setProperty('--aksi', RENTAL.tombol);
+  gaya.setProperty('--aksen', RENTAL.aksen);
   gaya.setProperty('--di-aksi', tulisan(RENTAL.tombol));
 
   const HALAMAN = [['index.html', 'Beranda'], ['armada.html', 'Armada'], ['layanan.html', 'Layanan'], ['kontak.html', 'Kontak']].map(([h, n]) => [h, T(n)]);
@@ -62,12 +72,12 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
   let asal = null;
   const isi = m => {
     const [p, l, t] = m.ukuran, harga = m.harga + (m.wajibSopir ? RENTAL.sopirPerHari : 0), i = MOBIL.indexOf(m);
-    const baris = [[T('Mesin'), `${angka(m.mesin)} cc`], [T('Tenaga'), `${m.tenaga} PS`], [T('Transmisi'), m.transmisi.map(x => T(x)).join(T(' atau '))], [T('Bahan bakar'), m.bbm], [T('Tangki'), T('{n} liter', { n: m.tangki })], [T('Koper besar'), m.koper]];
+    const baris = [['mesin', T('Mesin'), `${angka(m.mesin)} cc`], ['tenaga', T('Tenaga'), `${m.tenaga} PS`], ['transmisi', T('Transmisi'), m.transmisi.map(x => T(x)).join(T(' atau '))], ['bbm', T('Bahan bakar'), m.bbm], ['bbm', T('Tangki'), T('{n} liter', { n: m.tangki })], ['koper', T('Koper besar'), m.koper]];
     return `<div class="dFoto"><div class="dGambar">${gambar(m, true)}</div>
         <div class="dNav"><button type="button" data-geser="${i - 1}" aria-label="${T('Mobil sebelumnya')}"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${i + 1} / ${MOBIL.length}</span><button type="button" data-geser="${i + 1}" aria-label="${T('Mobil berikutnya')}"${i < MOBIL.length - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
       <div class="dIsi"><button type="button" class="tutup" aria-label="${T('Tutup')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <h2 id="dNama">${aman(m.merek + ' ' + m.nama)}</h2><p class="harga"><b>${rp(m.harga)}</b> ${T('per hari')}</p><p class="dCocok">${aman(m.cocok)}</p>
-        <dl>${baris.map(([a, b]) => `<div><dt>${a}</dt><dd>${aman(b)}</dd></div>`).join('')}</dl>
+        <dl>${baris.map(([k, a, b]) => `<div>${ikon(k)}<dt>${a}</dt><dd>${aman(b)}</dd></div>`).join('')}</dl>
         <div class="dDua"><figure><div class="kabin" role="img" aria-label="${T('Susunan kursi, {n} dari depan', { n: m.baris.join(', ') })}">${m.baris.map((n, r) => `<div>${Array.from({ length: n }, (_, k) => `<i${!r && k === n - 1 ? ' class="setir"' : ''} style="--i:${r * 3 + k}"></i>`).join('')}</div>`).join('')}</div><figcaption>${T('{n} kursi termasuk sopir', { n: m.baris.reduce((a, b) => a + b) })}</figcaption></figure>
         <figure><div class="ukur"><div>${gambarMobil(m)}</div><span class="tinggi">${angka(t)}</span><span class="panjang">${angka(p)}</span></div><figcaption>${T('Panjang dan tinggi dalam mm, lebar {n}', { n: angka(l) })}</figcaption></figure></div>
         <div class="dAksi"><a class="utama" target="_blank" rel="noopener" href="${wa(T(`Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari${m.wajibSopir ? ' dengan sopir' : ''}. Apakah tersedia?`, { nama: RENTAL.nama, mobil: `${m.merek} ${m.nama}`, harga: rp(harga) }))}">${T('Tanya lewat WhatsApp')}</a><button type="button" class="garisan" data-atur="${aman(m.id)}">${T('Atur tanggal sewa')}</button></div>
