@@ -3,35 +3,29 @@
 <head>
 <meta charset="utf-8">
 <!-- siapkan:awal -->
-<title>Lintas Rental, rental mobil Jakarta</title>
+<title>Karsa Rental, rental mobil Tangerang Selatan</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Sewa mobil di Jakarta mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
+<meta name="description" content="Sewa mobil di Tangerang Selatan mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
 <meta name="theme-color" content="#ffc629">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23ffc629%22%2F%3E%3Cpath%20d%3D%22M12%2038l5-13q2-5%207-5h16q5%200%207%205l5%2013v10H12z%22%20fill%3D%22%2315171a%22%2F%3E%3Cpath%20d%3D%22M20%2034l3-8h18l3%208z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
-<meta property="og:title" content="Lintas Rental, rental mobil Jakarta">
-<meta property="og:description" content="Sewa mobil di Jakarta mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRental","name":"Lintas Rental","address":"Jl. Contoh Raya No. 12, Jakarta Selatan"}</script>
+<meta property="og:title" content="Karsa Rental, rental mobil Tangerang Selatan">
+<meta property="og:description" content="Sewa mobil di Tangerang Selatan mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRental","name":"Karsa Rental","legalName":"PT Karsa Raya Digital","email":"info@karsarental.com","address":"Jl. H. Basir No.71, RT.1/RW.5, Pd. Kacang Bar., Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15226","geo":{"@type":"GeoCoordinates","latitude":-6.2464719,"longitude":106.6832894},"telephone":"+6287776999370"}</script>
 <!-- siapkan:akhir -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-halaman="index.html">
 <div class="hero" id="beranda">
-  <header>
-    <a class="logo" href="#beranda" data-isi="nama"></a>
-    <nav aria-label="Menu"><a href="#armada">Armada</a><a href="#layanan">Layanan</a><a href="#cara">Cara sewa</a><a href="#tanya">Tanya jawab</a><a href="#kontak">Kontak</a></nav>
-    <a class="chat" data-wa target="_blank" rel="noopener">Chat admin</a>
-    <details class="menu"><summary aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-      <div><a href="#armada">Armada</a><a href="#layanan">Layanan</a><a href="#cara">Cara sewa</a><a href="#tanya">Tanya jawab</a><a href="#kontak">Kontak</a></div></details>
-  </header>
+  <div id="kepala"></div>
 
   <main class="katalog" aria-label="Pilih mobil">
     <div class="info">
-      <h1>Sewa mobil di <span data-isi="kota"></span>, tinggal geser dan pilih</h1>
+      <h1>Sewa mobil di <span id="kota"></span>, tinggal geser dan pilih</h1>
       <form id="saring" aria-label="Saring mobil">
         <select id="fKursi" aria-label="Jumlah kursi"></select>
         <select id="fTrans" aria-label="Transmisi"></select>
@@ -64,9 +58,14 @@
   </form>
 </div>
 
-<section id="armada"><h2>Semua armada</h2><ul class="kisi" id="kisi"></ul></section>
+<section class="pelanggan" aria-label="Pelanggan"><h2>Pelanggan kami <small>logo contoh</small></h2><div id="logo"></div></section>
 
-<section id="layanan" class="abu"><div class="dua"><div><h2>Sewa sesuai kebutuhan kamu</h2><p class="lead" data-isi="tentang"></p></div><dl id="daftarLayanan"></dl></div></section>
+<section id="armada"><div class="kepalaBagian"><h2>Armada pilihan</h2><a class="garisan" id="semua" href="armada.html"></a></div><ul class="kisi" id="kisi"></ul></section>
+
+<section id="perjalanan" aria-label="Pilih tujuan"><div class="kepalaBagian"><h2>Mau jalan ke mana?</h2><div class="pilih" id="tujuan" role="radiogroup" aria-label="Tujuan"></div></div>
+  <div class="pemandangan" aria-hidden="true"><div id="latar"></div><div class="aspal"></div><div id="pelaju"></div></div>
+  <div class="hasil" aria-live="polite"><p><b><span id="km">0</span> km</b>dari <span id="asal"></span></p><p><b id="jamJalan"></b>perkiraan di jalan</p><p class="saran"><b id="saran"></b><span id="alasan"></span></p><button type="button" class="utama" id="lihatSaran">Lihat mobilnya</button></div>
+</section>
 
 <section id="cara"><h2>Cara sewa</h2>
   <ol>
@@ -78,13 +77,10 @@
 
 <section id="tanya" class="garis"><div class="dua"><h2>Yang sering ditanyakan</h2><div id="daftarTanya"></div></div></section>
 
-<section id="kontak" class="kuning"><div class="dua"><h2>Belum yakin mobil mana yang pas?</h2>
-  <div><p class="lead">Ceritakan tujuan dan jumlah penumpangnya, admin bantu pilihkan.</p><a class="utama gelap" data-wa target="_blank" rel="noopener">Tanya admin lewat WhatsApp</a>
-  <address><a id="peta" target="_blank" rel="noopener" data-isi="alamat"></a><br><span data-isi="jam"></span><br><a id="ig" target="_blank" rel="noopener" hidden></a></address></div></div></section>
-
-<footer><strong data-isi="nama"></strong><span data-isi="catatan"></span><details id="kredit" hidden><summary>Kredit foto</summary><ul></ul></details></footer>
+<div id="kaki"></div>
 <script src="data.js"></script>
 <script src="gambar.js"></script>
-<script src="app.js"></script>
+<script src="situs.js"></script>
+<script src="beranda.js"></script>
 </body>
 </html>

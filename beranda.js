@@ -1,27 +1,13 @@
 {
-  const $ = id => document.getElementById(id);
-  const rp = n => 'Rp' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-  const aman = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const tenang = matchMedia('(prefers-reduced-motion: reduce)');
   const isoLokal = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const nomor = RENTAL.wa.replace(/\D/g, '').replace(/^0/, '62');
-  const wa = pesan => `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`;
   const hariLagi = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLokal(d); };
 
-    const awal = { kursi: '', trans: '', budget: '', mobil: MOBIL[Math.min(1, MOBIL.length - 1)].id, mulai: hariLagi(1), hari: 1, sopir: '' };
+  const awal = { kursi: '', trans: '', budget: '', mobil: MOBIL[Math.min(1, MOBIL.length - 1)].id, mulai: hariLagi(1), hari: 1, sopir: '' };
   const s = { ...awal };
   // Pilihan customer tetap ada kalau halaman dimuat ulang atau balik dari WhatsApp.
   try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa2') || '{}')); } catch {}
   if (s.mulai < hariLagi(0)) s.mulai = awal.mulai;
   const simpan = () => { try { sessionStorage.setItem('sewa2', JSON.stringify(s)); } catch {} };
-
-  // Warna merek dari data.js. Tulisan di atasnya gelap atau putih, mana yang lebih terbaca.
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(RENTAL.warna.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-  const gelap = .2126 * r + .7152 * g + .0722 * b < .2;
-  const gaya = document.documentElement.style;
-  gaya.setProperty('--merek', RENTAL.warna);
-  gaya.setProperty('--di-merek', gelap ? '#fff' : '#15171a');
-  gaya.setProperty('--lawan', gelap ? '#15171a' : '#fff');
 
   const rel = $('rel');
   let daftar = [];
@@ -33,11 +19,10 @@
     $(id).value = s[kunci];
     $(id).addEventListener('change', e => { s[kunci] = e.target.value; ubah(); });
   };
-  const gambar = (m, segera) => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false" loading="${segera ? 'eager' : 'lazy'}" decoding="async">` : gambarMobil(m);
-
   // ---------- katalog ----------
+  const cocok = m => (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && (!s.budget || m.harga <= +s.budget);
   function saring() {
-    daftar = MOBIL.filter(m => (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && (!s.budget || m.harga <= +s.budget));
+    daftar = MOBIL.filter(cocok);
     if (daftar.length && !aktif()) s.mobil = daftar[0].id;
     rel.innerHTML = daftar.map(m => `<li data-id="${aman(m.id)}">${gambar(m, true)}</li>`).join('');
     const ada = daftar.length > 0;
@@ -128,27 +113,57 @@
   const ubahSewa = () => { tampil(); simpan(); };
 
   // ---------- mulai ----------
-  for (const el of document.querySelectorAll('[data-isi]')) el.textContent = RENTAL[el.dataset.isi];
-  for (const el of document.querySelectorAll('[data-wa]')) el.href = wa(`Halo ${RENTAL.nama}, saya mau tanya soal sewa mobil.`);
-  $('daftarLayanan').innerHTML = LAYANAN.map(l => `<div><dt>${aman(l.judul)}</dt><dd>${aman(l.isi)}</dd></div>`).join('');
+  $('kota').textContent = $('asal').textContent = RENTAL.kota;
+  $('kisi').innerHTML = PILIHAN.map(id => kartuMobil(MOBIL.find(m => m.id === id))).join('');
+  $('semua').textContent = `Lihat semua ${MOBIL.length} armada`;
   $('daftarTanya').innerHTML = TANYA.map(q => `<details><summary>${aman(q.t)}</summary><p>${aman(q.j)}</p></details>`).join('');
-  $('kisi').innerHTML = MOBIL.map(m => `<li><button type="button" data-id="${aman(m.id)}">${gambar(m).replaceAll('g-' + m.id, 'k-' + m.id)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${m.kursi} kursi</span><span>${aman(m.transmisi.join(' atau '))}</span><span>${rp(m.harga)} per hari</span></button></li>`).join('');
-  $('kisi').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    s.mobil = b.dataset.id;
-    if (!aktif()) bersihkan(); else saring();
+
+  // Dipanggil dari detail mobil: pilih mobilnya di hero lalu naik ke atas.
+  window.pilihMobil = id => {
+    s.mobil = id;
+    if (!MOBIL.filter(cocok).some(m => m.id === id)) bersihkan(); else saring();
     $('beranda').scrollIntoView();
-  });
-  $('peta').href = RENTAL.peta || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(RENTAL.alamat);
-  $('ig').hidden = !RENTAL.instagram;
-  $('ig').href = 'https://www.instagram.com/' + encodeURIComponent(RENTAL.instagram);
-  $('ig').textContent = 'Instagram @' + RENTAL.instagram;
-  const menu = document.querySelector('.menu');
-  document.addEventListener('click', e => { if (!e.target.closest('.menu summary')) menu.open = false; });
-  const kredit = MOBIL.filter(m => m.kredit);
-  $('kredit').hidden = !kredit.length;
-  $('kredit').querySelector('ul').innerHTML = kredit.map(({ nama, kredit: k }) => `<li>${aman(nama)}: <a href="${aman(k.sumber)}">${aman(k.oleh)}</a>, <a href="${aman(k.urlLisensi)}">${aman(k.lisensi)}</a>, diedit (latar dihapus)</li>`).join('');
+  };
+
+  // ---------- logo pelanggan ----------
+  const logo = p => `<li>${p.logo ? `<img src="${aman(p.logo)}" alt="${aman(p.nama)}">` : `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="${aman(p.bentuk)}"/></svg>${aman(p.nama)}`}</li>`;
+  const deret = d => { const isi = d.map(logo).join(''); return `<div class="deret"><ul>${isi}</ul><ul aria-hidden="true">${isi}</ul></div>`; };
+  const tengah = Math.ceil(PELANGGAN.length / 2);
+  $('logo').innerHTML = deret(PELANGGAN.slice(0, tengah)) + deret(PELANGGAN.slice(tengah));
+
+  // ---------- tujuan perjalanan ----------
+  const SIL = {
+    bandara: 'M0,200V150H90V120H150V150H240L300,96H520L560,150H640V60H652V40H690V60H702V150H820V128H940V150H1200V200Z',
+    puncak: 'M0,200V150L120,70L190,120L330,10L440,110L520,66L660,150L780,84L900,140L1010,40L1120,120L1200,150V200Z',
+    anyer: 'M0,200V160H200q20,-70 60,-90q-30,-6 -52,14q14,-34 56,-24q-4,-24 -34,-26q34,-10 46,20q20,-24 46,-10q-26,2 -36,20q32,0 38,28q-22,-18 -44,-14q-22,30 -22,82H700q14,-50 44,-66q-24,-4 -40,12q10,-28 44,-20q-2,-18 -26,-20q26,-8 36,14q16,-18 36,-8q-20,2 -28,16q26,0 30,22q-18,-14 -36,-10q-16,22 -16,60H1200V200Z',
+    bandung: 'M0,200V140Q160,40 300,130H380V96H420V70H440V40H448V12H452V40H460V70H480V96H520V130H620Q800,30 960,120Q1080,70 1200,140V200Z',
+    yogya: 'M0,200V160H120V140H150V110H165V80H175V50H183V30H189V50H197V80H207V110H222V140H252V160H420V146H440V120H452V92H460V66H466V92H474V120H486V146H506V160H700L880,30L910,30L1080,160H1200V200Z',
+  };
+  const pilih = $('tujuan');
+  pilih.innerHTML = TUJUAN.map((x, i) => `<label><input type="radio" name="tujuan" id="tujuan-${aman(x.id)}" value="${i}"${i ? '' : ' checked'}><span>${aman(x.nama)}</span></label>`).join('');
+  let hitungan = 0;
+  function jalanKe(i) {
+    const x = TUJUAN[i], m = MOBIL.find(m => m.id === x.mobil), d = SIL[x.id] || SIL.puncak;
+    const latar = $('latar'), lama = [...latar.children], baru = document.createElement('div');
+    baru.className = 'siluet ' + x.id;
+    baru.innerHTML = `<svg viewBox="0 0 2400 200" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/><path d="${d}" transform="translate(1200 0)"/></svg>`;
+    latar.append(baru);
+    lama.forEach(el => { el.classList.add('pergi'); setTimeout(() => el.remove(), 700); });
+    $('pelaju').innerHTML = gambarMobil(m);
+    $('jamJalan').textContent = x.jam;
+    $('saran').textContent = `${m.merek} ${m.nama}`;
+    $('alasan').textContent = x.isi;
+    $('lihatSaran').onclick = () => bukaDetail(m.id);
+    const dari = +$('km').textContent || 0, mulai = performance.now(), no = ++hitungan;
+    const langkah = now => {
+      const p = tenang.matches ? 1 : Math.min(1, (now - mulai) / 700);
+      $('km').textContent = Math.round(dari + (x.km - dari) * (1 - (1 - p) ** 3));
+      if (p < 1 && no === hitungan) requestAnimationFrame(langkah);
+    };
+    if (tenang.matches) $('km').textContent = x.km; else requestAnimationFrame(langkah);
+  }
+  pilih.addEventListener('change', e => jalanKe(+e.target.value));
+  jalanKe(0);
 
   const unik = a => [...new Set(a)];
   opsi('fKursi', 'kursi', [['', 'Kursi'], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, k + ' kursi'])], saring);

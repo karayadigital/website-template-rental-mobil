@@ -45,8 +45,9 @@ const BENTUK = {
   },
 };
 
+let nomorGambar = 0;
 function gambarMobil(m) {
-  const b = BENTUK[m.gambar], id = 'g-' + m.id, sill = b.pijakan ? -50 : -34;
+  const b = BENTUK[m.gambar], id = 'g' + (++nomorGambar), sill = b.pijakan ? -50 : -34;
   const roda = b.roda.map(x => `<circle cx="${x}" cy="${-b.r}" r="${b.r + 7}" fill="#111317"/>
     <g transform="translate(${x} ${-b.r})"><circle r="${b.r}" fill="#1d1f24"/><circle r="${b.r - 9}" fill="#c9ced4"/><circle r="${b.r - 12}" fill="#4b5058"/>
     <g class="velg">${[0, 72, 144, 216, 288].map(a => `<path d="M-4,0L-6,${-(b.r - 10)}H6L4,0Z" fill="#dfe3e7" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#aab0b8"/></g></g>`).join('');

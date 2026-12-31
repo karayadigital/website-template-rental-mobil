@@ -2,28 +2,70 @@
 // Setelah diganti, jalankan: node siapkan.mjs (mengisi judul, info Google, dan pratinjau link).
 
 const RENTAL = {
-  nama: 'Lintas Rental',
-  kota: 'Jakarta',
+  nama: 'Karsa Rental',
+  perusahaan: 'PT Karsa Raya Digital',
+  kota: 'Tangerang Selatan',
   warna: '#ffc629', // warna merek. Warna tulisan di atasnya menyesuaikan sendiri.
-  url: '', // alamat website, contoh 'https://namarental.com'. Perlu untuk gambar pratinjau link.
-  // Nomor WhatsApp, contoh '081234567890'.
-  // Kalau kosong, WhatsApp tetap terbuka dan pengirim memilih sendiri kontaknya.
-  wa: '',
+  url: '', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
+  // Nomor WhatsApp. Kalau kosong, pengirim memilih sendiri kontaknya.
+  wa: '087776999370',
+  email: 'info@karsarental.com', // tujuan form di halaman Kontak
   sopirPerHari: 150000,
-  alamat: 'Jl. Contoh Raya No. 12, Jakarta Selatan',
-  peta: '', // link Google Maps. Kosongkan untuk mencari dari alamat.
+  alamat: 'Jl. H. Basir No.71, RT.1/RW.5, Pd. Kacang Bar., Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15226',
+  titik: '-6.2464719,106.6832894', // koordinat dari Google Maps
+  peta: 'https://www.google.com/maps/place/Karaya+Digital/@-6.2464719,106.6832894,17z/data=!4m6!3m5!1s0x2e69fb301d92ef97:0xc5d896c64448f065!8m2!3d-6.2464719!4d106.6832894',
   instagram: '', // tanpa @
-  jam: 'Setiap hari, 07.00 sampai 21.00',
-  tentang: 'Lintas Rental menyewakan mobil harian dan bulanan di Jakarta, untuk keluarga, perjalanan kantor, dan rombongan. Harga yang tampil di sini adalah harga per hari, dan ketersediaan dikonfirmasi langsung oleh admin.',
-  // Tulisan kecil di bawah halaman. Kosongkan kalau datanya sudah asli.
-  catatan: 'Nama rental, alamat, armada, harga, dan syarat di halaman ini hanya contoh.',
+  jam: 'Buka 24 jam',
+  tentang: 'Sewa mobil harian dan bulanan untuk keluarga, perjalanan kantor, dan rombongan.',
+  // Tulisan kecil di footer. Kosongkan kalau datanya sudah asli.
+  catatan: 'Logo pelanggan, armada, harga, dan syarat sewa di website ini masih contoh.',
 };
 
+// Armada yang tampil di beranda, tiga id mobil.
+const PILIHAN = ['avanza', 'innova', 'hiace'];
+
+// Logo pelanggan. Semua nama di bawah ini fiktif. Ganti dengan pelanggan asli yang sudah memberi izin.
+// logo: file gambar opsional, misalnya 'logo/nama.svg'. Kalau kosong, dipakai bentuk dan nama.
+const PELANGGAN = [
+  { nama: 'Nusaraya', bentuk: 'M4 26V6l12 13V6h6v20L10 13v13z' },
+  { nama: 'Tirtaloka', bentuk: 'M16 3c6 8 10 12 10 17a10 10 0 01-20 0c0-5 4-9 10-17z' },
+  { nama: 'Bina Cakrawala', bentuk: 'M3 22a13 13 0 0126 0h-6a7 7 0 00-14 0z' },
+  { nama: 'Arunika Trip', bentuk: 'M16 4l3 8 9-1-7 6 4 9-9-5-9 5 4-9-7-6 9 1z' },
+  { nama: 'Sagara Pangan', bentuk: 'M3 12q6.500-8 13 0t13 0v5q-6.500 8-13 0t-13 0zM3 22q6.500-8 13 0t13 0v5q-6.500 8-13 0t-13 0z' },
+  { nama: 'Lentera Acara', bentuk: 'M10 4h12l5 12-5 12H10L5 16zM13 10l-3 6 3 6h6l3-6-3-6z' },
+  { nama: 'Mandala Konstruksi', bentuk: 'M4 28V14l8-6v20zM14 28V4h6v24zM22 28V12l6 4v12z' },
+  { nama: 'Kopi Selasar', bentuk: 'M5 9h18v3h2a5 5 0 010 10h-3a8 8 0 01-7 5h-2a8 8 0 01-8-8zm18 6v4h2a2 2 0 000-4z' },
+  { nama: 'Rimba Luar', bentuk: 'M16 3l12 24H4zM16 13l-5 10h10z' },
+  { nama: 'Graha Satya', bentuk: 'M4 14L16 4l12 10v14h-8v-9h-8v9H4z' },
+  { nama: 'Klinik Padma', bentuk: 'M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z' },
+  { nama: 'Suryanet', bentuk: 'M16 10a6 6 0 100 12 6 6 0 000-12zM14 2h4v5h-4zM14 25h4v5h-4zM2 14h5v4H2zM25 14h5v4h-5z' },
+];
+
+// Perkiraan jarak dan waktu dari Tangerang Selatan lewat jalan darat.
+const TUJUAN = [
+  { id: 'bandara', nama: 'Bandara Soetta', km: 25, jam: '45 menit', mobil: 'avanza', isi: 'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.' },
+  { id: 'puncak', nama: 'Puncak', km: 85, jam: '2,5 jam', mobil: 'fortuner', isi: 'Banyak tanjakan. Mesin diesel 2.400 cc lebih santai saat mobil penuh.' },
+  { id: 'anyer', nama: 'Anyer', km: 115, jam: '2,5 jam', mobil: 'hiace', isi: 'Pas untuk rombongan ke pantai. Satu mobil, semua ikut.' },
+  { id: 'bandung', nama: 'Bandung', km: 165, jam: '3 jam', mobil: 'innova', isi: 'Kursi baris kedua lega untuk perjalanan tol yang panjang.' },
+  { id: 'yogya', nama: 'Yogyakarta', km: 560, jam: '8 jam', mobil: 'xpander', isi: 'Kabin tujuh kursi dan irit untuk perjalanan sehari penuh.' },
+];
+
 const LAYANAN = [
-  { judul: 'Lepas kunci', isi: 'Setir sendiri dengan syarat KTP dan SIM A yang masih berlaku.' },
-  { judul: 'Dengan sopir', isi: 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai.' },
-  { judul: 'Antar jemput bandara', isi: 'Mobil menunggu sesuai jadwal penerbangan kamu.' },
-  { judul: 'Sewa bulanan', isi: 'Untuk kebutuhan kantor atau proyek, dengan harga yang dibicarakan bersama.' },
+  { id: 'lepas-kunci', judul: 'Lepas kunci', mobil: 'brio', isi: 'Kamu yang pegang setir.',
+    jelas: 'Mobil diserahkan ke kamu dan dipakai sesuai lama sewa. Cocok kalau jadwalnya berubah-ubah atau kamu lebih nyaman menyetir sendiri.',
+    dapat: ['Mobil dicek bersama sebelum jalan', 'Ambil di kantor atau minta diantar', 'Perpanjang lewat WhatsApp'], siapkan: ['KTP asli', 'SIM A yang masih berlaku', 'Jaminan sesuai kesepakatan'] },
+  { id: 'dengan-sopir', judul: 'Dengan sopir', mobil: 'fortuner', isi: 'Duduk di belakang, sampai tujuan.',
+    jelas: 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai. Kamu bisa istirahat atau tetap kerja di jalan.',
+    dapat: ['Sopir dan mobil dalam satu harga', 'Jemput di rumah, kantor, atau hotel', 'Rute boleh lebih dari satu tujuan'], siapkan: ['Alamat dan jam jemput', 'Daftar tujuan', 'Jumlah penumpang dan barang'] },
+  { id: 'bandara', judul: 'Antar jemput bandara', mobil: 'innova', isi: 'Mendarat, langsung ada yang jemput.',
+    jelas: 'Kirim nomor penerbangan saat memesan supaya jam jemput bisa disesuaikan dengan jadwal pesawat kamu.',
+    dapat: ['Jemput di area kedatangan', 'Mobil dipilih sesuai jumlah koper', 'Bisa sekali jalan atau pulang pergi'], siapkan: ['Nomor penerbangan', 'Nama penumpang', 'Alamat tujuan'] },
+  { id: 'bulanan', judul: 'Sewa bulanan', mobil: 'avanza', isi: 'Satu mobil, satu tagihan, sebulan penuh.',
+    jelas: 'Untuk operasional kantor, proyek, atau kebutuhan pribadi yang panjang tanpa harus membeli mobil.',
+    dapat: ['Harga dibicarakan sesuai durasi', 'Jadwal servis diatur bersama', 'Bisa lebih dari satu mobil'], siapkan: ['Data perusahaan atau KTP', 'Lama sewa', 'Jenis dan jumlah mobil'] },
+  { id: 'rombongan', judul: 'Rombongan dan wisata', mobil: 'hiace', isi: 'Lima belas orang, satu mobil.',
+    jelas: 'Untuk liburan keluarga besar, acara kantor, dan kunjungan. Tidak perlu konvoi atau saling tunggu di jalan.',
+    dapat: ['Sampai 15 penumpang', 'Selalu dengan sopir', 'Rute wisata bisa disusun bersama'], siapkan: ['Jumlah peserta', 'Tanggal dan rute', 'Titik kumpul'] },
 ];
 
 const TANYA = [
@@ -36,19 +78,27 @@ const TANYA = [
 // harga: rupiah per hari, belum termasuk sopir.
 // transmisi: isi satu atau dua, ['Matic'] atau ['Manual', 'Matic'].
 // wajibSopir: true kalau mobil tidak disewakan lepas kunci.
+// mesin cc, tenaga PS, tangki liter, ukuran [panjang, lebar, tinggi] mm.
+// baris: jumlah kursi per baris dari depan, termasuk kursi sopir.
 // foto: opsional, misalnya 'foto/avanza.webp' (latar transparan).
 //       Kalau diisi, foto dipakai menggantikan gambar ilustrasi.
 const MOBIL = [
   { id: 'brio', merek: 'Honda', nama: 'Brio', gambar: 'brio', cat: '#d3202f', kursi: 5, koper: 1, transmisi: ['Matic'], bbm: 'Bensin', harga: 300000,
+    mesin: 1199, tenaga: 90, tangki: 35, ukuran: [3800, 1680, 1485], baris: [2, 3], cocok: 'Dalam kota, parkir sempit, berdua sampai berempat.',
     foto: 'foto/brio.webp', kredit: { judul: '2020 Honda Brio Satya S 1.2 DD1 (20211001) 01', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2020_Honda_Brio_Satya_S_1.2_DD1_(20211001)_01.jpg' } },
   { id: 'avanza', merek: 'Toyota', nama: 'Avanza', gambar: 'avanza', cat: '#f4f5f6', kursi: 7, koper: 2, transmisi: ['Manual', 'Matic'], bbm: 'Bensin', harga: 350000,
+    mesin: 1496, tenaga: 106, tangki: 43, ukuran: [4395, 1730, 1700], baris: [2, 3, 2], cocok: 'Keluarga, antar jemput, dan perjalanan harian.',
     foto: 'foto/avanza.webp', kredit: { judul: '2022 Toyota Avanza 1.5 G Toyota Safety Sense W101RE (20220403)', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2022_Toyota_Avanza_1.5_G_Toyota_Safety_Sense_W101RE_(20220403).jpg' } },
   { id: 'xpander', merek: 'Mitsubishi', nama: 'Xpander', gambar: 'xpander', cat: '#8d949c', kursi: 7, koper: 2, transmisi: ['Matic'], bbm: 'Bensin', harga: 400000,
+    mesin: 1499, tenaga: 104, tangki: 45, ukuran: [4595, 1750, 1750], baris: [2, 3, 2], cocok: 'Keluarga yang sering ke luar kota.',
     foto: 'foto/xpander.webp', kredit: { judul: '2024 Mitsubishi Xpander 1.5 GLS in Red Metallic, front right, 05-31-2024', oleh: 'Ethan Llamas', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2024_Mitsubishi_Xpander_1.5_GLS_in_Red_Metallic,_front_right,_05-31-2024.jpg' } },
-  { id: 'innova', merek: 'Toyota', nama: 'Innova Reborn', gambar: 'innova', cat: '#1f4e8c', kursi: 7, koper: 3, transmisi: ['Matic'], bbm: 'Diesel', harga: 600000,
+  { id: 'innova', merek: 'Toyota', nama: 'Innova Reborn', gambar: 'innova', cat: '#1f4e8c', kursi: 7, koper: 3, transmisi: ['Matic'], bbm: 'Bensin', harga: 600000,
+    mesin: 1998, tenaga: 139, tangki: 55, ukuran: [4735, 1830, 1795], baris: [2, 3, 2], cocok: 'Perjalanan jauh dan tamu kantor.',
     foto: 'foto/innova.webp', kredit: { judul: '2021 Toyota Kijang Innova 2.0 V Luxury (front), Citraland, West Surabaya', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Kijang_Innova_2.0_V_Luxury_(front),_Citraland,_West_Surabaya.jpg' } },
   { id: 'fortuner', merek: 'Toyota', nama: 'Fortuner', gambar: 'fortuner', cat: '#2b2e34', kursi: 7, koper: 3, transmisi: ['Matic'], bbm: 'Diesel', harga: 1100000,
+    mesin: 2393, tenaga: 150, tangki: 80, ukuran: [4795, 1855, 1835], baris: [2, 3, 2], cocok: 'Jalan menanjak, proyek, dan acara resmi.',
     foto: 'foto/fortuner.webp', kredit: { judul: '2021 Toyota Fortuner 2.4 TRD Sportivo (Indonesia) front view', oleh: 'Andra Febrian', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Fortuner_2.4_TRD_Sportivo_(Indonesia)_front_view.jpg' } },
   { id: 'hiace', merek: 'Toyota', nama: 'Hiace', gambar: 'hiace', cat: '#fbfbfa', kursi: 15, koper: 6, transmisi: ['Manual'], bbm: 'Diesel', harga: 1200000, wajibSopir: true,
+    mesin: 2982, tenaga: 136, tangki: 70, ukuran: [5380, 1880, 2285], baris: [3, 3, 3, 3, 4], cocok: 'Rombongan, wisata, dan acara kantor.',
     foto: 'foto/hiace.webp', kredit: { judul: '2017 Toyota HiAce (front)', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2017_Toyota_HiAce_(front).jpg' } },
 ];

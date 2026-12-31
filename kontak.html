@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<!-- siapkan:awal -->
+<title>Kontak Karsa Rental</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Alamat, peta, dan formulir email Karsa Rental di Tangerang Selatan.">
+<meta name="theme-color" content="#ffc629">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23ffc629%22%2F%3E%3Cpath%20d%3D%22M12%2038l5-13q2-5%207-5h16q5%200%207%205l5%2013v10H12z%22%20fill%3D%22%2315171a%22%2F%3E%3Cpath%20d%3D%22M20%2034l3-8h18l3%208z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Kontak Karsa Rental">
+<meta property="og:description" content="Alamat, peta, dan formulir email Karsa Rental di Tangerang Selatan.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRental","name":"Karsa Rental","legalName":"PT Karsa Raya Digital","email":"info@karsarental.com","address":"Jl. H. Basir No.71, RT.1/RW.5, Pd. Kacang Bar., Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15226","geo":{"@type":"GeoCoordinates","latitude":-6.2464719,"longitude":106.6832894},"telephone":"+6287776999370"}</script>
+<!-- siapkan:akhir -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-halaman="kontak.html">
+<div class="atasan"><div id="kepala"></div><div class="judul"><h1>Hubungi kami</h1><p>Untuk penawaran resmi, kerja sama, dan kebutuhan perusahaan, kirim lewat email di bawah ini.</p></div></div>
+<main class="isi kontak">
+  <form id="surat">
+    <label for="nama">Nama lengkap<input id="nama" name="nama" autocomplete="name" required></label>
+    <label for="instansi">Perusahaan (opsional)<input id="instansi" name="instansi" autocomplete="organization"></label>
+    <label for="surel">Email<input id="surel" name="surel" type="email" autocomplete="email" required></label>
+    <label for="telepon">Nomor telepon (opsional)<input id="telepon" name="telepon" type="tel" autocomplete="tel"></label>
+    <label for="keperluan" class="penuh">Keperluan<select id="keperluan" name="keperluan"><option>Permintaan penawaran</option><option>Sewa untuk perusahaan</option><option>Kerja sama</option><option>Masukan dan keluhan</option><option>Lainnya</option></select></label>
+    <label for="pesan" class="penuh">Pesan<textarea id="pesan" name="pesan" rows="6" required></textarea></label>
+    <button class="utama">Kirim email</button>
+    <div id="hasil" class="penuh" tabindex="-1" hidden><p>Aplikasi email kamu akan terbuka dengan pesan yang sudah terisi. Tekan kirim di sana. Kalau tidak terbuka, salin pesannya dan kirim ke <b></b>.</p><button type="button" class="garisan" id="salin">Salin pesan</button></div>
+  </form>
+  <aside><h2 id="kPT"></h2><dl><div><dt>Email</dt><dd><a id="kEmail"></a></dd></div><div><dt>Alamat</dt><dd id="kAlamat"></dd></div><div><dt>Jam buka</dt><dd id="kJam"></dd></div></dl><a class="garisan" id="bukaPeta" target="_blank" rel="noopener">Buka rute di Google Maps</a></aside>
+</main>
+<div id="peta"><div class="kartuPeta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500a2.500 2.500 0 110-5 2.500 2.500 0 010 5z"/></svg><p id="petaAlamat"></p><a class="utama gelap" id="bukaPeta2" target="_blank" rel="noopener">Buka di Google Maps</a></div></div>
+<div id="kaki"></div>
+<script src="data.js"></script>
+<script src="gambar.js"></script>
+<script src="situs.js"></script>
+<script src="kontak.js"></script>
+</body>
+</html>
