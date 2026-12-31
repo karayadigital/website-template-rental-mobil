@@ -14,10 +14,11 @@
   const aktif = () => daftar.find(m => m.id === s.mobil);
   const pakaiSopir = m => m.wajibSopir || s.sopir === 'ya';
 
+  // Pilihan pertama hanya nama saringan saat tertutup. Di daftarnya yang tampil 'Semua'.
   const opsi = (id, kunci, isi, ubah) => {
-    $(id).innerHTML = isi.map(([v, t]) => `<option value="${aman(v)}">${aman(t)}</option>`).join('');
+    $(id).innerHTML = isi.map(([v, t]) => `<option value="${aman(v)}"${v === '' && isi[1][0] === 'semua' ? ' hidden' : ''}>${aman(t)}</option>`).join('');
     $(id).value = s[kunci];
-    $(id).addEventListener('change', e => { s[kunci] = e.target.value; ubah(); });
+    $(id).addEventListener('change', e => { if (e.target.value === 'semua') e.target.value = ''; s[kunci] = e.target.value; ubah(); });
   };
   // ---------- katalog ----------
   const cocok = m => (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && (!s.budget || m.harga <= +s.budget);
@@ -145,9 +146,9 @@
   jalanKe(0);
 
   const unik = a => [...new Set(a)];
-  opsi('fKursi', 'kursi', [['', T('Kursi')], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, J(k, 'kursi')])], saring);
-  opsi('fTrans', 'trans', [['', T('Transmisi')], ...unik(MOBIL.flatMap(m => m.transmisi)).sort().reverse().map(t => [t, T(t)])], saring);
-  opsi('fBudget', 'budget', [['', T('Harga')], ...unik(MOBIL.map(m => m.harga)).sort((a, b) => a - b).slice(0, -1).map(h => [h, T('Sampai {n}', { n: rp(h) })])], saring);
+  opsi('fKursi', 'kursi', [['', T('Kursi')], ['semua', T('Semua')], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, J(k, 'kursi')])], saring);
+  opsi('fTrans', 'trans', [['', T('Transmisi')], ['semua', T('Semua')], ...unik(MOBIL.flatMap(m => m.transmisi)).sort().reverse().map(t => [t, T(t)])], saring);
+  opsi('fBudget', 'budget', [['', T('Harga')], ['semua', T('Semua')], ...unik(MOBIL.map(m => m.harga)).sort((a, b) => a - b).slice(0, -1).map(h => [h, T('Sampai {n}', { n: rp(h) })])], saring);
   opsi('fSopir', 'sopir', [['', T('Lepas kunci')], ['ya', T('Dengan sopir (+{n})', { n: rp(RENTAL.sopirPerHari) })]], ubahSewa);
   $('mulai').min = hariLagi(0);
   $('mulai').addEventListener('change', e => { if (e.target.value >= hariLagi(0)) s.mulai = e.target.value; ubahSewa(); });

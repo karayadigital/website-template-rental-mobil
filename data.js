@@ -5,7 +5,9 @@ const RENTAL = {
   nama: 'Karsa Rental',
   perusahaan: 'PT Karsa Raya Digital',
   kota: 'Tangerang Selatan',
-  warna: '#ffc629', // warna merek. Warna tulisan di atasnya menyesuaikan sendiri.
+  // Warna tulisan di atas kedua warna ini menyesuaikan sendiri.
+  warna: '#e8e4dd', // bidang besar di belakang mobil
+  tombol: '#6d6459', // tombol utama
   url: '', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
   // Nomor WhatsApp. Kalau kosong, pengirim memilih sendiri kontaknya.
   wa: '087776999370',

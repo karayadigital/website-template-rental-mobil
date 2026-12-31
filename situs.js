@@ -10,13 +10,14 @@ const gambar = (m, segera) => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m
 const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}">${gambar(m)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
-  // Warna merek dari data.js. Tulisan di atasnya gelap atau putih, mana yang lebih terbaca.
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(RENTAL.warna.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-  const gelap = .2126 * r + .7152 * g + .0722 * b < .2;
+  // Warna dari data.js. Tulisan di atasnya gelap atau putih, mana yang lebih terbaca.
+  const tulisan = w => { const [r, g, b] = [1, 3, 5].map(i => parseInt(w.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b < .2 ? '#fff' : '#26272a'; };
   const gaya = document.documentElement.style;
   gaya.setProperty('--merek', RENTAL.warna);
-  gaya.setProperty('--di-merek', gelap ? '#fff' : '#15171a');
-  gaya.setProperty('--lawan', gelap ? '#15171a' : '#fff');
+  gaya.setProperty('--di-merek', tulisan(RENTAL.warna));
+  gaya.setProperty('--aksi', RENTAL.tombol);
+  gaya.setProperty('--di-aksi', tulisan(RENTAL.tombol));
 
   const HALAMAN = [['index.html', 'Beranda'], ['armada.html', 'Armada'], ['layanan.html', 'Layanan'], ['kontak.html', 'Kontak']].map(([h, n]) => [h, T(n)]);
   const kini = document.body.dataset.halaman;
