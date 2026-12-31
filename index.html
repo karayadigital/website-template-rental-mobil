@@ -2,10 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Lintas Rental</title>
-<meta name="claude:search" content="Contoh website company profile rental mobil berbahasa Indonesia, gaya modern minimalis putih dan kuning. Hero satu layar berisi katalog mobil yang bisa digeser, saringan kursi, transmisi dan harga, serta booking lewat WhatsApp. Ada armada, layanan, cara sewa, tanya jawab, kontak. Car rental landing page template.">
+<!-- siapkan:awal -->
+<title>Lintas Rental, rental mobil Jakarta</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Sewa mobil harian dan bulanan. Pilih mobil, atur tanggal, lalu pesan lewat WhatsApp.">
+<meta name="description" content="Sewa mobil di Jakarta mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
+<meta name="theme-color" content="#ffc629">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23ffc629%22%2F%3E%3Cpath%20d%3D%22M12%2038l5-13q2-5%207-5h16q5%200%207%205l5%2013v10H12z%22%20fill%3D%22%2315171a%22%2F%3E%3Cpath%20d%3D%22M20%2034l3-8h18l3%208z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Lintas Rental, rental mobil Jakarta">
+<meta property="og:description" content="Sewa mobil di Jakarta mulai Rp300.000 per hari. Pilih Brio, Avanza, Xpander, Innova Reborn, atur tanggal, lalu pesan lewat WhatsApp.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRental","name":"Lintas Rental","address":"Jl. Contoh Raya No. 12, Jakarta Selatan"}</script>
+<!-- siapkan:akhir -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
@@ -17,6 +25,8 @@
     <a class="logo" href="#beranda" data-isi="nama"></a>
     <nav aria-label="Menu"><a href="#armada">Armada</a><a href="#layanan">Layanan</a><a href="#cara">Cara sewa</a><a href="#tanya">Tanya jawab</a><a href="#kontak">Kontak</a></nav>
     <a class="chat" data-wa target="_blank" rel="noopener">Chat admin</a>
+    <details class="menu"><summary aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <div><a href="#armada">Armada</a><a href="#layanan">Layanan</a><a href="#cara">Cara sewa</a><a href="#tanya">Tanya jawab</a><a href="#kontak">Kontak</a></div></details>
   </header>
 
   <main class="katalog" aria-label="Pilih mobil">
@@ -70,7 +80,7 @@
 
 <section id="kontak" class="kuning"><div class="dua"><h2>Belum yakin mobil mana yang pas?</h2>
   <div><p class="lead">Ceritakan tujuan dan jumlah penumpangnya, admin bantu pilihkan.</p><a class="utama gelap" data-wa target="_blank" rel="noopener">Tanya admin lewat WhatsApp</a>
-  <address><span data-isi="alamat"></span><br><span data-isi="jam"></span></address></div></div></section>
+  <address><a id="peta" target="_blank" rel="noopener" data-isi="alamat"></a><br><span data-isi="jam"></span><br><a id="ig" target="_blank" rel="noopener" hidden></a></address></div></div></section>
 
 <footer><strong data-isi="nama"></strong><span data-isi="catatan"></span><details id="kredit" hidden><summary>Kredit foto</summary><ul></ul></details></footer>
 <script src="data.js"></script>
