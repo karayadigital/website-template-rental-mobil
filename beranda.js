@@ -114,14 +114,9 @@
     $('fSopir').options[0].disabled = !!m.wajibSopir;
     $('fSopir').value = sopir ? 'ya' : '';
     $('total').textContent = rp(total);
-    const habis = penuh(m, s), dp = hitungDp(total);
+    const dp = hitungDp(total);
     $('dp').textContent = pakaiBooking() ? T('DP {n}', { n: rp(dp) }) : '';
-    $('penuh').hidden = !habis;
-    if (habis) $('penuh').textContent = T('Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.');
-    $('kirim').classList.toggle('mati', habis);
-    $('kirim').textContent = T(habis ? 'Penuh di tanggal ini' : 'Sewa sekarang');
     tautan(m, trans, sopir, total, dp);
-    if (habis) $('kirim').removeAttribute('href');
   }
 
   // ---------- permintaan booking ----------
@@ -137,39 +132,41 @@
     $('pLanjut').href = pesan;
     $('pRingkas').innerHTML = [...isi, T('DP: {n}', { n: rp(dp) })].map(x => { const i = x.indexOf(': '); return `<div><dt>${aman(x.slice(0, i))}</dt><dd>${aman(x.slice(i + 2))}</dd></div>`; }).join('');
   }
-  const segarkan = () => { const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); RENTAL.booking = d.rental?.booking; } return d; };
+  const segarkan = () => { const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); Object.assign(RENTAL, { booking: d.rental?.booking, dpJam: d.rental?.dpJam ?? RENTAL.dpJam }); batalLewat(); } return d; };
   const galat = (id, teks) => { $(id).textContent = teks; $(id).hidden = !teks; };
   const tahap = selesai => { $('pIsi').hidden = selesai; $('pSelesai').hidden = !selesai; };
   $('kirim').addEventListener('click', e => {
     const m = aktif(); segarkan(); // baca lagi, admin bisa saja baru mengubah jadwal
     if (!pakaiBooking()) return tampil();
     e.preventDefault(); tampil();
-    if (!m || penuh(m, s)) return;
+    if (!m) return;
     $('pNama').value = s.nama || ''; $('pTelp').value = s.telp || '';
     for (const id of ['gNama', 'gTelp', 'gPesan']) galat(id, '');
+    $('pCatat').textContent = T('Setelah permintaan terkirim, kamu punya {n} jam untuk konfirmasi DP. Admin mengecek ketersediaan mobilnya dulu.', { n: RENTAL.dpJam || 3 });
     tahap(false); $('pesan').showModal();
   });
   for (const [id, k] of [['pNama', 'nama'], ['pTelp', 'telp']]) $(id).addEventListener('input', e => { s[k] = e.target.value; tampil(); simpan(); });
   $('pesan').addEventListener('click', e => { if (e.target === $('pesan') || e.target.closest('[data-tutup]')) $('pesan').close(); });
   $('formPesan').addEventListener('submit', e => { e.preventDefault(); $('pLanjut').click(); });
   // Permintaan dicatat ke panel dulu, lalu tautan ini membuka WhatsApp. Unit belum terkunci sampai DP dicatat admin.
+  // Website sengaja tidak menutup mobil yang unitnya habis: permintaannya tetap masuk dan admin bisa menawarkan mobil lain.
   $('pLanjut').addEventListener('click', e => {
     const m = aktif(), nama = (s.nama || '').trim(), telp = nomorBenar(s.telp);
     galat('gNama', nama ? '' : T('Isi nama kamu.')); galat('gTelp', telp ? '' : T('Nomornya belum benar. Contoh: 0812 3456 7890.')); galat('gPesan', '');
     if (!nama || !telp) { e.preventDefault(); return $(nama ? 'pTelp' : 'pNama').focus(); }
     const d = segarkan();
-    if (pakaiBooking() && penuh(m, s)) { e.preventDefault(); tampil(); return galat('gPesan', T('Mobil ini baru saja penuh di tanggal itu. Tutup, lalu pilih tanggal atau mobil lain.')); }
     if (BOOKING.some(b => b.kode === calon)) calon = kodeBaru();
     const lama = permintaanku(m), kode = lama?.kode || calon;
     const isi = { mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0, nama, telp };
     isi.dp = hitungDp(totalSewa(isi));
     const catat = t => ({ w: new Date().toISOString(), t });
     if (lama) { if (Object.keys(isi).some(k => lama[k] !== isi[k])) { Object.assign(lama, isi); lama.riwayat.push(catat('Customer mengubah permintaan di website')); } }
-    else BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, status: 'masuk', dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
+    else BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, status: 'masuk', dibuat: new Date().toISOString(), batas: batasBaru(), dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
     if (!Simpanan.tulis({ ...(d || Simpanan.isi()), booking: BOOKING })) { e.preventDefault(); if (!lama) BOOKING.pop(); return galat('gPesan', T('Permintaannya gagal tersimpan. Coba lagi.')); }
     if (!lama) { milik.push(kode); try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {} }
     tampil(); // tautan yang dibuka memakai kode yang sama
-    $('pKode').textContent = kode; $('pUlang').href = $('pLanjut').href;
+    $('pKode').textContent = kode;
+    $('pBatas').textContent = T('Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.', { n: new Date(BOOKING.find(b => b.kode === kode).batas).toLocaleString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }); $('pUlang').href = $('pLanjut').href;
     calon = kodeBaru();
     setTimeout(() => { tahap(true); $('pUlang').focus(); }); // setelah tautannya terbuka
   });

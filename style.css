@@ -92,7 +92,6 @@ section{padding:clamp(64px,9vw,112px) var(--tepi);scroll-margin-top:0}
 .kartu b{font-weight:600;font-size:18px}
 .kartu>span:not(.bingkai){color:var(--redup);font-size:15px}
 .kartu>span:nth-of-type(even){text-align:right}
-#penuh{padding:9px 14px;border-radius:10px;background:#fff;color:#9c2b1f;font-size:15px;font-weight:600;line-height:1.35}
 .utama.mati{background:#c9d1da;color:#46515d;cursor:not-allowed}
 .abu{background:var(--abu)}
 .kuning{background:var(--merek);color:var(--di-merek)}

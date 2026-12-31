@@ -25,12 +25,8 @@ const latar = (k, kecil, segera) => {
 };
 const kredit = k => { const c = SUASANA[k]?.kredit; return c ? `<p class="kredit"><a href="${aman(c.sumber)}" target="_blank" rel="noopener">${aman(c.teks)}</a>, <a href="${aman(c.urlLisensi)}" target="_blank" rel="noopener">${aman(c.lisensi)}</a>, ${T('diedit')}</p>` : ''; };
 const fotoKatalog = (m, segera) => m.fotoKatalog ? `<img src="${aman(m.fotoKatalog)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false" loading="${segera ? 'eager' : 'lazy'}" decoding="async">` : gambar(m, segera);
-// Tanggal yang dipilih customer di beranda. Dipakai untuk menandai mobil yang penuh.
-const pilihanSewa = () => { let s = {}; try { s = JSON.parse(sessionStorage.getItem('sewa2') || '{}'); } catch {} return { mulai: s.mulai >= Tanggal.hariIni() ? s.mulai : Tanggal.tambah(Tanggal.hariIni(), 1), hari: s.hari || 1 }; };
-const penuh = (m, { mulai, hari } = pilihanSewa()) => pakaiBooking() && sisaUnit(m, mulai, hari) <= 0;
-const tanggalPendek = iso => new Date(iso + 'T12:00').toLocaleDateString(inggris ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short' });
 const lambang = () => RENTAL.logo ? `<img src="${aman(RENTAL.logo)}" alt="${aman(RENTAL.nama)}">` : `${RENTAL.tanda ? `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${aman(RENTAL.tanda)}"/></svg>` : ''}<span>${aman(RENTAL.nama)}</span>`;
-const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}"><span class="bingkai">${fotoKatalog(m)}${penuh(m) ? `<em>${T('Penuh {n}', { n: tanggalPendek(pilihanSewa().mulai) })}</em>` : ''}</span><b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
+const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}"><span class="bingkai">${fotoKatalog(m)}</span><b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
   // Warna dari data.js. Tulisan di atasnya gelap atau putih, mana yang lebih terbaca.

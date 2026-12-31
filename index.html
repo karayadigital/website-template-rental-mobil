@@ -36,7 +36,6 @@
         <p class="harga"><b id="harga"></b> per hari</p>
         <ul id="spek"></ul>
       </div>
-      <p id="penuh" hidden></p>
       <div id="kosong" hidden><p>Belum ada mobil yang pas dengan pilihan ini.</p><button type="button" id="reset">Tampilkan semua mobil</button></div>
     </div>
     <div class="panggung">
@@ -93,12 +92,13 @@
       <label for="pTelp">Nomor WhatsApp<input id="pTelp" type="tel" autocomplete="tel" maxlength="20" placeholder="0812 3456 7890" aria-describedby="gTelp"></label><p class="galat" id="gTelp" role="alert" hidden></p>
       <p class="galat" id="gPesan" role="alert" hidden></p>
       <a class="utama" id="pLanjut" target="_blank" rel="noopener">Kirim dan buka WhatsApp</a>
-      <small>Booking jadi setelah DP kamu diterima dan dikonfirmasi admin.</small>
+      <small id="pCatat"></small>
       <button hidden></button>
     </div>
     <div id="pSelesai" hidden>
       <h2>Permintaan terkirim</h2>
       <p>Kode booking kamu <strong id="pKode"></strong>. Kirim pesannya di WhatsApp, lalu admin memberi tahu cara bayar DP.</p>
+      <p id="pBatas"></p>
       <a class="utama" id="pUlang" target="_blank" rel="noopener">Buka WhatsApp lagi</a>
     </div>
     <button type="button" class="tutup" data-tutup aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
