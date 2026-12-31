@@ -8,14 +8,31 @@ const RENTAL = {
   // Kalau kosong, WhatsApp tetap terbuka dan pengirim memilih sendiri kontaknya.
   wa: '',
   sopirPerHari: 150000,
+  alamat: 'Jl. Contoh Raya No. 12, Jakarta Selatan',
+  jam: 'Setiap hari, 07.00 sampai 21.00',
+  tentang: 'Lintas Rental menyewakan mobil harian dan bulanan di Jakarta, untuk keluarga, perjalanan kantor, dan rombongan. Harga yang tampil di sini adalah harga per hari, dan ketersediaan dikonfirmasi langsung oleh admin.',
   // Tulisan kecil di bawah halaman. Kosongkan kalau datanya sudah asli.
-  catatan: 'Nama rental, armada, dan harga di halaman ini hanya contoh.',
+  catatan: 'Nama rental, alamat, armada, harga, dan syarat di halaman ini hanya contoh.',
 };
+
+const LAYANAN = [
+  { judul: 'Lepas kunci', isi: 'Setir sendiri dengan syarat KTP dan SIM A yang masih berlaku.' },
+  { judul: 'Dengan sopir', isi: 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai.' },
+  { judul: 'Antar jemput bandara', isi: 'Mobil menunggu sesuai jadwal penerbangan kamu.' },
+  { judul: 'Sewa bulanan', isi: 'Untuk kebutuhan kantor atau proyek, dengan harga yang dibicarakan bersama.' },
+];
+
+const TANYA = [
+  { t: 'Apa syarat sewa lepas kunci?', j: 'KTP dan SIM A yang masih berlaku. Admin bisa meminta jaminan tambahan sebelum mobil diserahkan.' },
+  { t: 'Apakah harga sudah termasuk bensin?', j: 'Belum. Mobil diserahkan dan dikembalikan dengan isi bensin yang sama.' },
+  { t: 'Bagaimana kalau telat mengembalikan?', j: 'Kabari admin lewat WhatsApp secepatnya. Kelebihan waktu dihitung per jam.' },
+  { t: 'Boleh dipakai ke luar kota?', j: 'Boleh. Sebutkan tujuannya saat memesan supaya admin menyiapkan mobil yang sesuai.' },
+];
 
 // harga: rupiah per hari, belum termasuk sopir.
 // transmisi: isi satu atau dua, ['Matic'] atau ['Manual', 'Matic'].
 // wajibSopir: true kalau mobil tidak disewakan lepas kunci.
-// foto: opsional, misalnya 'foto/avanza.webp' (latar transparan, moncong ke kiri).
+// foto: opsional, misalnya 'foto/avanza.webp' (latar transparan).
 //       Kalau diisi, foto dipakai menggantikan gambar ilustrasi.
 const MOBIL = [
   { id: 'brio', merek: 'Honda', nama: 'Brio', gambar: 'brio', cat: '#d3202f', kursi: 5, koper: 1, transmisi: ['Matic'], bbm: 'Bensin', harga: 300000 },

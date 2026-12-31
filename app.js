@@ -4,35 +4,35 @@
   const aman = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const tenang = matchMedia('(prefers-reduced-motion: reduce)');
   const isoLokal = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const wa = pesan => `https://wa.me/${RENTAL.wa}?text=${encodeURIComponent(pesan)}`;
   const hariLagi = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLokal(d); };
 
-  const hargaMin = Math.min(...MOBIL.map(m => m.harga)), hargaMax = Math.max(...MOBIL.map(m => m.harga));
-  const awal = { kursi: '', trans: '', budget: hargaMax, mobil: MOBIL[Math.min(1, MOBIL.length - 1)].id, mulai: hariLagi(1), hari: 1, sopir: '' };
+    const awal = { kursi: '', trans: '', budget: '', mobil: MOBIL[Math.min(1, MOBIL.length - 1)].id, mulai: hariLagi(1), hari: 1, sopir: '' };
   const s = { ...awal };
   // Pilihan customer tetap ada kalau halaman dimuat ulang atau balik dari WhatsApp.
-  try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa') || '{}')); } catch {}
+  try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa2') || '{}')); } catch {}
   if (s.mulai < hariLagi(0)) s.mulai = awal.mulai;
-  const simpan = () => { try { sessionStorage.setItem('sewa', JSON.stringify(s)); } catch {} };
+  const simpan = () => { try { sessionStorage.setItem('sewa2', JSON.stringify(s)); } catch {} };
 
-  const rel = $('rel'), panggung = rel.parentElement;
+  const rel = $('rel');
   let daftar = [];
   const aktif = () => daftar.find(m => m.id === s.mobil);
   const pakaiSopir = m => m.wajibSopir || s.sopir === 'ya';
 
-  const opsi = (id, nama, isi, ubah) => {
-    $(id).innerHTML = isi.map(([v, t]) => `<label><input type="radio" id="${nama}-${aman(v) || 'semua'}" name="${nama}" value="${aman(v)}"${s[nama] === String(v) ? ' checked' : ''}><span>${aman(t)}</span></label>`).join('');
-    $(id).addEventListener('change', e => { s[nama] = e.target.value; ubah(); });
+  const opsi = (id, kunci, isi, ubah) => {
+    $(id).innerHTML = isi.map(([v, t]) => `<option value="${aman(v)}">${aman(t)}</option>`).join('');
+    $(id).value = s[kunci];
+    $(id).addEventListener('change', e => { s[kunci] = e.target.value; ubah(); });
   };
+  const gambar = m => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false">` : gambarMobil(m);
 
   // ---------- katalog ----------
   function saring() {
-    daftar = MOBIL.filter(m => (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && m.harga <= s.budget);
+    daftar = MOBIL.filter(m => (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && (!s.budget || m.harga <= +s.budget));
     if (daftar.length && !aktif()) s.mobil = daftar[0].id;
-    $('budget').value = s.budget;
-    $('budgetTeks').textContent = rp(s.budget);
-    rel.innerHTML = daftar.map(m => `<li data-id="${aman(m.id)}"><h2><small>${aman(m.merek)}</small>${aman(m.nama)}<small class="hp">${rp(m.harga)} per hari</small></h2><div class="mobil">${m.foto ? `<img src="${aman(m.foto)}" alt="" draggable="false">` : gambarMobil(m)}</div></li>`).join('');
+    rel.innerHTML = daftar.map(m => `<li data-id="${aman(m.id)}">${gambar(m)}</li>`).join('');
     const ada = daftar.length > 0;
-    rel.hidden = $('navigasi').hidden = $('detail').hidden = !ada;
+    rel.hidden = $('navigasi').hidden = $('detail').hidden = $('sewa').hidden = !ada;
     $('kosong').hidden = ada;
     if (ada) { ke(daftar.indexOf(aktif()), false); gerak(); tampil(); }
     simpan();
@@ -45,24 +45,21 @@
     if (li) rel.scrollTo({ left: posisi(li), behavior: halus && !tenang.matches ? 'smooth' : 'instant' });
   }
 
-  // Dipanggil tiap geser: roda berputar, trotoar ikut jalan, mobil tengah membesar.
+  // Dipanggil tiap geser: mobil di tengah membesar dan detailnya ikut ganti.
   function gerak() {
+    if (ukuran && ukuran !== ukur()) return; // layar baru berubah ukuran, tunggu dipaskan lagi
     const x = rel.scrollLeft, li = slide();
     if (!li.length) return;
     let dekat = 0, jarak = Infinity;
     const j = li.map(el => (posisi(el) - x) / el.offsetWidth);
     j.forEach((d, i) => { if (Math.abs(d) < jarak) { jarak = Math.abs(d); dekat = i; } });
     li.forEach((el, i) => el.style.setProperty('--dekat', Math.max(0, 1 - Math.abs(j[i])).toFixed(3)));
-    if (!tenang.matches) {
-      panggung.style.setProperty('--geser', -x + 'px');
-      rel.style.setProperty('--putar', -x * 1.4 + 'deg');
-      panggung.querySelector('.bukit').style.transform = `translateX(${-x * .03}px)`;
-    }
     if (daftar[dekat].id !== s.mobil) { s.mobil = daftar[dekat].id; tampil(); simpan(); }
   }
-  let antre = 0;
+  let antre = 0, ukuran = '';
+  const ukur = () => rel.clientWidth + 'x' + rel.clientHeight;
   rel.addEventListener('scroll', () => { antre ||= requestAnimationFrame(() => { antre = 0; gerak(); }); }, { passive: true });
-  new ResizeObserver(() => { if (daftar.length) ke(daftar.indexOf(aktif()), false); }).observe(rel);
+  new ResizeObserver(() => { ukuran = ukur(); if (daftar.length) { ke(daftar.indexOf(aktif()), false); gerak(); } }).observe(rel);
 
   const pindah = n => ke(Math.max(0, Math.min(daftar.length - 1, daftar.indexOf(aktif()) + n)));
   $('prev').addEventListener('click', () => pindah(-1));
@@ -100,49 +97,60 @@
     const m = aktif();
     if (!m) return;
     const i = daftar.indexOf(m), sopir = pakaiSopir(m);
-    const trans = s.trans || m.transmisi.join('/');
-    const perHari = m.harga + (sopir ? RENTAL.sopirPerHari : 0), total = perHari * s.hari;
-    $('hitung').textContent = `${m.merek} ${m.nama}, mobil ${i + 1} dari ${daftar.length}`;
+    const trans = s.trans || m.transmisi.join(' atau ');
+    const total = (m.harga + (sopir ? RENTAL.sopirPerHari : 0)) * s.hari;
+    $('nama').textContent = `${m.merek} ${m.nama}`;
+    $('harga').textContent = rp(m.harga);
+    $('spek').innerHTML = [`${m.kursi} kursi`, trans, m.bbm, `${m.koper} koper`].map(x => `<li>${aman(x)}</li>`).join('');
+    $('hitung').textContent = `${i + 1} / ${daftar.length}`;
     $('prev').disabled = i === 0;
     $('next').disabled = i === daftar.length - 1;
-    $('spek').innerHTML = [['Kursi', m.kursi], ['Transmisi', trans], ['Bahan bakar', m.bbm], ['Koper besar', m.koper]].map(([a, b]) => `<div><dt>${a}</dt><dd>${aman(b)}</dd></div>`).join('');
     $('mulai').value = s.mulai;
     $('hari').textContent = s.hari + ' hari';
     $('kurang').disabled = s.hari <= 1;
     $('tambah').disabled = s.hari >= 30;
-    const [sendiri, dengan] = $('fSopir').querySelectorAll('input');
-    sendiri.disabled = !!m.wajibSopir;
-    sendiri.checked = !sopir; dengan.checked = sopir;
-    $('ketSopir').textContent = m.wajibSopir ? `${m.nama} hanya disewakan dengan sopir, ${rp(RENTAL.sopirPerHari)} per hari` : `Sopir tambah ${rp(RENTAL.sopirPerHari)} per hari`;
-    $('harga').textContent = rp(m.harga);
-    $('rinci').textContent = `${s.hari} hari${sopir ? ', termasuk sopir' : ''}`;
+    $('fSopir').options[0].disabled = !!m.wajibSopir;
+    $('fSopir').value = sopir ? 'ya' : '';
     $('total').textContent = rp(total);
     const tgl = new Date(s.mulai + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    const pesan = [`Halo ${RENTAL.nama}, saya mau sewa mobil:`, '', `Mobil: ${m.merek} ${m.nama} (${trans})`, `Mulai: ${tgl}`, `Lama: ${s.hari} hari`, `Pengemudi: ${sopir ? 'dengan sopir' : 'lepas kunci'}`, `Estimasi: ${rp(total)}`, '', 'Apakah mobilnya tersedia?'].join('\n');
-    $('kirim').href = `https://wa.me/${RENTAL.wa}?text=${encodeURIComponent(pesan)}`;
+    $('kirim').href = wa([`Halo ${RENTAL.nama}, saya mau sewa mobil:`, '', `Mobil: ${m.merek} ${m.nama} (${trans})`, `Mulai: ${tgl}`, `Lama: ${s.hari} hari`, `Pengemudi: ${sopir ? 'dengan sopir' : 'lepas kunci'}`, `Estimasi: ${rp(total)}`, '', 'Apakah mobilnya tersedia?'].join('\n'));
     $('kirim').textContent = `Sewa ${m.nama} lewat WhatsApp`;
   }
   const ubahSewa = () => { tampil(); simpan(); };
 
   // ---------- mulai ----------
-  document.title = $('namaRental').textContent = RENTAL.nama;
-  $('kota').textContent = 'Rental mobil ' + RENTAL.kota;
-  $('catatan').textContent = RENTAL.catatan;
+  document.title = RENTAL.nama;
+  for (const el of document.querySelectorAll('[data-isi]')) el.textContent = RENTAL[el.dataset.isi];
+  for (const el of document.querySelectorAll('[data-wa]')) el.href = wa(`Halo ${RENTAL.nama}, saya mau tanya soal sewa mobil.`);
+  $('daftarLayanan').innerHTML = LAYANAN.map(l => `<div><dt>${aman(l.judul)}</dt><dd>${aman(l.isi)}</dd></div>`).join('');
+  $('daftarTanya').innerHTML = TANYA.map(q => `<details><summary>${aman(q.t)}</summary><p>${aman(q.j)}</p></details>`).join('');
+  $('kisi').innerHTML = MOBIL.map(m => `<li><button type="button" data-id="${aman(m.id)}">${gambar(m).replaceAll('g-' + m.id, 'k-' + m.id)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${m.kursi} kursi</span><span>${aman(m.transmisi.join(' atau '))}</span><span>${rp(m.harga)} per hari</span></button></li>`).join('');
+  $('kisi').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    s.mobil = b.dataset.id;
+    if (!aktif()) bersihkan(); else saring();
+    $('beranda').scrollIntoView();
+  });
+  const kredit = MOBIL.filter(m => m.kredit);
+  $('kredit').hidden = !kredit.length;
+  $('kredit').querySelector('ul').innerHTML = kredit.map(({ nama, kredit: k }) => `<li>${aman(nama)}: <a href="${aman(k.sumber)}">${aman(k.oleh)}</a>, ${aman(k.lisensi)}, latar dihapus</li>`).join('');
+
   const unik = a => [...new Set(a)];
-  opsi('fKursi', 'kursi', [['', 'Semua'], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, k])], saring);
-  opsi('fTrans', 'trans', [['', 'Semua'], ...unik(MOBIL.flatMap(m => m.transmisi)).sort().reverse().map(t => [t, t])], saring);
-  opsi('fSopir', 'sopir', [['', 'Lepas kunci'], ['ya', 'Dengan sopir']], ubahSewa);
-  $('budget').min = hargaMin; $('budget').max = hargaMax;
-  $('budget').addEventListener('input', e => { s.budget = +e.target.value; saring(); });
+  opsi('fKursi', 'kursi', [['', 'Kursi'], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, k + ' kursi'])], saring);
+  opsi('fTrans', 'trans', [['', 'Transmisi'], ...unik(MOBIL.flatMap(m => m.transmisi)).sort().reverse().map(t => [t, t])], saring);
+  opsi('fBudget', 'budget', [['', 'Harga'], ...unik(MOBIL.map(m => m.harga)).sort((a, b) => a - b).slice(0, -1).map(h => [h, 'Sampai ' + rp(h)])], saring);
+  opsi('fSopir', 'sopir', [['', 'Lepas kunci'], ['ya', `Dengan sopir (+${rp(RENTAL.sopirPerHari)})`]], ubahSewa);
   $('mulai').min = hariLagi(0);
   $('mulai').addEventListener('change', e => { if (e.target.value >= hariLagi(0)) s.mulai = e.target.value; ubahSewa(); });
   $('kurang').addEventListener('click', () => { s.hari--; ubahSewa(); });
   $('tambah').addEventListener('click', () => { s.hari++; ubahSewa(); });
   for (const f of ['saring', 'sewa']) $(f).addEventListener('submit', e => e.preventDefault());
-  $('reset').addEventListener('click', () => {
-    Object.assign(s, { kursi: '', trans: '', budget: hargaMax });
-    $('kursi-semua').checked = $('trans-semua').checked = true;
+  function bersihkan() {
+    s.kursi = s.trans = s.budget = '';
+    for (const id of ['fKursi', 'fTrans', 'fBudget']) $(id).value = '';
     saring();
-  });
+  }
+  $('reset').addEventListener('click', bersihkan);
   saring();
 }

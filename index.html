@@ -4,56 +4,74 @@
 <meta charset="utf-8">
 <title>Lintas Rental</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Pilih mobil, atur tanggal, lalu sewa lewat WhatsApp.">
+<meta name="description" content="Sewa mobil harian dan bulanan. Pilih mobil, atur tanggal, lalu pesan lewat WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <strong id="namaRental"></strong>
-  <span id="kota"></span>
-</header>
-<main>
-  <section class="atas">
-    <h1>Geser, pilih mobilnya, langsung sewa</h1>
-    <form id="saring" aria-label="Saring mobil">
-      <fieldset><legend>Kursi</legend><div class="pilih" id="fKursi"></div></fieldset>
-      <fieldset><legend>Transmisi</legend><div class="pilih" id="fTrans"></div></fieldset>
-      <label class="budget" for="budget"><span>Budget sampai <output id="budgetTeks" for="budget"></output> per hari</span>
-        <input type="range" id="budget" step="50000"></label>
-    </form>
-  </section>
+<div class="hero" id="beranda">
+  <header>
+    <a class="logo" href="#beranda" data-isi="nama"></a>
+    <nav aria-label="Menu"><a href="#armada">Armada</a><a href="#layanan">Layanan</a><a href="#cara">Cara sewa</a><a href="#tanya">Tanya jawab</a><a href="#kontak">Kontak</a></nav>
+    <a class="chat" data-wa target="_blank" rel="noopener">Chat admin</a>
+  </header>
 
-  <section class="panggung" aria-label="Katalog mobil">
-    <svg class="bukit" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0,200V130C120,110 200,60 300,64C420,70 480,140 620,130C760,120 820,20 930,18C1050,18 1110,120 1240,124C1380,126 1450,80 1600,96V200Z"/></svg>
-    <div class="trotoar"></div>
-    <ul id="rel" tabindex="0" aria-label="Geser untuk ganti mobil"></ul>
-    <div class="kosong" id="kosong" hidden><p>Belum ada mobil yang pas dengan pilihan ini.</p><button type="button" id="reset">Tampilkan semua mobil</button></div>
-    <nav id="navigasi" aria-label="Ganti mobil">
-      <button type="button" id="prev" aria-label="Mobil sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <span id="hitung" aria-live="polite"></span>
-      <button type="button" id="next" aria-label="Mobil berikutnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </nav>
-  </section>
-
-  <section class="jalan" id="detail" aria-label="Detail dan sewa">
-    <dl id="spek"></dl>
-    <form id="sewa">
-      <label for="mulai">Mulai sewa<input type="date" id="mulai" required></label>
-      <div class="hari"><span id="lamaLabel">Lama sewa</span><div class="langkah" role="group" aria-labelledby="lamaLabel">
-        <button type="button" id="kurang" aria-label="Kurangi hari">−</button><output id="hari"></output><button type="button" id="tambah" aria-label="Tambah hari">+</button></div></div>
-      <fieldset><legend>Pengemudi</legend><div class="pilih" id="fSopir"></div><small id="ketSopir"></small></fieldset>
-    </form>
-    <div class="bayar">
-      <div class="plat"><b id="harga"></b><span>per hari</span></div>
-      <p>Estimasi <span id="rinci"></span> <strong id="total"></strong></p>
-      <a id="kirim" target="_blank" rel="noopener"></a>
+  <main class="katalog" aria-label="Pilih mobil">
+    <div class="info">
+      <h1>Sewa mobil di <span data-isi="kota"></span>, tinggal geser dan pilih</h1>
+      <form id="saring" aria-label="Saring mobil">
+        <select id="fKursi" aria-label="Jumlah kursi"></select>
+        <select id="fTrans" aria-label="Transmisi"></select>
+        <select id="fBudget" aria-label="Budget per hari"></select>
+      </form>
+      <div id="detail" aria-live="polite">
+        <h2 id="nama"></h2>
+        <p class="harga"><b id="harga"></b> per hari</p>
+        <ul id="spek"></ul>
+      </div>
+      <div id="kosong" hidden><p>Belum ada mobil yang pas dengan pilihan ini.</p><button type="button" id="reset">Tampilkan semua mobil</button></div>
     </div>
-  </section>
-</main>
-<footer id="catatan"></footer>
+    <div class="panggung">
+      <ul id="rel" tabindex="0" aria-label="Geser untuk ganti mobil"></ul>
+      <div class="panah" id="navigasi">
+        <button type="button" id="prev" aria-label="Mobil sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span id="hitung"></span>
+        <button type="button" id="next" aria-label="Mobil berikutnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </main>
+
+  <form id="sewa" aria-label="Atur sewa">
+    <label for="mulai">Mulai sewa<input type="date" id="mulai" required></label>
+    <div><span id="lamaLabel">Lama sewa</span><div class="langkah" role="group" aria-labelledby="lamaLabel">
+      <button type="button" id="kurang" aria-label="Kurangi hari">−</button><output id="hari"></output><button type="button" id="tambah" aria-label="Tambah hari">+</button></div></div>
+    <label for="fSopir">Pengemudi<select id="fSopir"></select></label>
+    <p>Estimasi total<strong id="total"></strong></p>
+    <a id="kirim" class="utama" target="_blank" rel="noopener"></a>
+  </form>
+</div>
+
+<section id="armada"><h2>Semua armada</h2><ul class="kisi" id="kisi"></ul></section>
+
+<section id="layanan" class="abu"><div class="dua"><div><h2>Sewa sesuai kebutuhan kamu</h2><p class="lead" data-isi="tentang"></p></div><dl id="daftarLayanan"></dl></div></section>
+
+<section id="cara"><h2>Cara sewa</h2>
+  <ol>
+    <li><h3>Pilih mobil dan tanggal</h3><p>Geser katalog, lalu atur tanggal, lama sewa, dan pengemudi. Estimasi harganya langsung terlihat.</p></li>
+    <li><h3>Kirim lewat WhatsApp</h3><p>Pesannya sudah terisi otomatis. Admin membalas dengan ketersediaan mobil dan cara pembayaran.</p></li>
+    <li><h3>Terima mobilnya</h3><p>Ambil di kantor atau minta diantar. Cek kondisi mobil bersama petugas sebelum berangkat.</p></li>
+  </ol>
+</section>
+
+<section id="tanya" class="garis"><div class="dua"><h2>Yang sering ditanyakan</h2><div id="daftarTanya"></div></div></section>
+
+<section id="kontak" class="kuning"><div class="dua"><h2>Belum yakin mobil mana yang pas?</h2>
+  <div><p class="lead">Ceritakan tujuan dan jumlah penumpangnya, admin bantu pilihkan.</p><a class="utama gelap" data-wa target="_blank" rel="noopener">Tanya admin lewat WhatsApp</a>
+  <address><span data-isi="alamat"></span><br><span data-isi="jam"></span></address></div></div></section>
+
+<footer><strong data-isi="nama"></strong><span data-isi="catatan"></span><details id="kredit" hidden><summary>Kredit foto</summary><ul></ul></details></footer>
 <script src="data.js"></script>
 <script src="gambar.js"></script>
 <script src="app.js"></script>
