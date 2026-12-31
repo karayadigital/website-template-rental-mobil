@@ -17,7 +17,13 @@ const IKON = {
 };
 const ikon = n => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[n]}"/></svg>`;
 // Foto suasana dari SUASANA di data.js, selalu dengan lapisan gelap di atasnya supaya tulisan putih terbaca.
-const latar = (k, segera) => { const f = SUASANA[k]; return f ? `<img class="suasana" src="${aman(f.foto)}" alt="" draggable="false" style="object-position:${aman(f.fokus || '50% 50%')}" loading="${segera ? 'eager' : 'lazy'}" decoding="async">` : ''; };
+const latar = (k, kecil, segera) => {
+  const f = SUASANA[k];
+  if (!f) return '';
+  const kecilnya = f.foto.replace(/(\.\w+)$/, '-kecil$1');
+  return `<img class="suasana" src="${aman(f.foto)}" srcset="${aman(kecilnya)} 960w, ${aman(f.foto)} ${f.lebar}w" sizes="${kecil ? '640px' : '(max-width:760px) 200vw, 100vw'}" alt="" draggable="false" style="object-position:${aman(f.fokus || '50% 50%')}" loading="${segera ? 'eager' : 'lazy'}" decoding="async">`;
+};
+const kredit = k => { const c = SUASANA[k]?.kredit; return c ? `<p class="kredit"><a href="${aman(c.sumber)}" target="_blank" rel="noopener">${aman(c.teks)}</a>, <a href="${aman(c.urlLisensi)}" target="_blank" rel="noopener">${aman(c.lisensi)}</a>, ${T('diedit')}</p>` : ''; };
 const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}">${gambar(m)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
@@ -47,7 +53,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
 
   const telp = RENTAL.wa.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
   $('kaki').outerHTML = `<footer>
-    <div class="ajak berfoto">${latar('ajakan')}<h2>${T('Mobilnya siap. Tinggal tentukan tanggalnya.')}</h2><a class="utama" href="index.html">${T('Pilih mobil sekarang')}</a></div>
+    <div class="ajak berfoto">${latar(LATAR.ajakan)}${kredit(LATAR.ajakan)}<h2>${T('Mobilnya siap. Tinggal tentukan tanggalnya.')}</h2><a class="utama" href="index.html">${T('Pilih mobil sekarang')}</a></div>
     <div class="kolom">
       <div><h3>${T('Halaman')}</h3>${tautan}</div>
       <div><h3>${T('Layanan')}</h3>${LAYANAN.map(l => `<a href="layanan.html#${aman(l.id)}">${aman(l.judul)}</a>`).join('')}</div>
@@ -67,7 +73,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
     location.reload();
   });
 
-  for (const e of document.querySelectorAll('[data-latar]')) e.insertAdjacentHTML('afterbegin', latar(e.dataset.latar, true));
+  for (const e of document.querySelectorAll('[data-latar]')) { const k = LATAR[e.dataset.latar]; e.insertAdjacentHTML('afterbegin', latar(k, e.dataset.latar === 'cara', e.dataset.latar !== 'cara')); e.insertAdjacentHTML('beforeend', kredit(k)); }
 
   const menu = document.querySelector('.menu');
   document.addEventListener('click', e => { if (!e.target.closest('.menu summary')) menu.open = false; });
