@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panel Sistem Booking</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body data-halaman="panel">
+<main id="masuk" class="masuk">
+  <div class="kotakMasuk"><div class="logo" id="logoMasuk"></div><h1>Masuk ke panel</h1>
+    <p>Atur mobil, jadwal booking, dan isi website dari sini.</p>
+    <button type="button" class="utama" id="tombolMasuk">Buka panel contoh</button>
+    <p class="kecil">Ini versi contoh. Isinya hanya tersimpan di perangkat ini, dan login akun dipasang bersama servernya.</p></div>
+</main>
+<div id="panel" class="panel" hidden>
+  <aside><div class="logo" id="logo"></div><nav id="menu" aria-label="Menu panel"></nav><button type="button" class="daya" id="daya" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.500a8 8 0 1010 0"/></svg><span>Sistem booking<small></small></span><i></i></button><a class="lihatWeb" href="index.html">Lihat website</a></aside>
+  <main id="isi" tabindex="-1"></main>
+</div>
+<dialog id="kotak" aria-labelledby="judulKotak"></dialog>
+<div id="kabar" role="status"></div>
+<script src="data.js"></script>
+<script src="simpanan.js"></script>
+<script src="gambar.js"></script>
+<script src="foto-otomatis.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

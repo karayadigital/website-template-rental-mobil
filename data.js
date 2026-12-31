@@ -3,6 +3,12 @@
 
 const RENTAL = {
   nama: 'Karsa Rental',
+  // Tanda logo: jalur SVG 40x40, mengikuti warna tulisan. Kalau rental punya logo sendiri, isi logo dengan file gambar.
+  tanda: 'M5 4h8v32H5zM16 20 28 4h9L25 20zM16 20h9l12 16h-9z',
+  logo: '',
+  // true: tanggal yang penuh ditandai dan permintaan masuk ke panel. false: katalog dan WhatsApp saja.
+  booking: true,
+  contoh: true, // menampilkan tautan ke panel di footer. Hapus baris ini saat website dipakai rental.
   perusahaan: 'PT Karsa Raya Digital',
   kota: 'Tangerang Selatan',
   // Warna tulisan di atas kedua warna ini menyesuaikan sendiri.
@@ -39,9 +45,6 @@ const SUASANA = {
 };
 // Foto untuk bagian yang bukan layanan atau tujuan.
 const LATAR = { beranda: 'jakarta', armada: 'tol', kontak: 'jakarta', cara: 'kunci', ajakan: 'dasbor' };
-
-// Armada yang tampil di beranda, tiga id mobil.
-const PILIHAN = ['avanza', 'innova', 'hiace'];
 
 // Logo pelanggan. Semua nama di bawah ini fiktif. Ganti dengan pelanggan asli yang sudah memberi izin.
 // logo: file gambar opsional, misalnya 'logo/nama.svg'. Kalau kosong, dipakai bentuk dan nama.
@@ -94,30 +97,43 @@ const TANYA = [
   { t: 'Boleh dipakai ke luar kota?', j: 'Boleh. Sebutkan tujuannya saat memesan supaya admin menyiapkan mobil yang sesuai.' },
 ];
 
+// unit: jumlah mobil yang sama. unggulan: tampil di beranda (paling banyak tiga). sembunyi: tidak tampil di website.
 // harga: rupiah per hari, belum termasuk sopir.
 // transmisi: isi satu atau dua, ['Matic'] atau ['Manual', 'Matic'].
 // wajibSopir: true kalau mobil tidak disewakan lepas kunci.
 // mesin cc, tenaga PS, tangki liter, ukuran [panjang, lebar, tinggi] mm.
 // baris: jumlah kursi per baris dari depan, termasuk kursi sopir.
-// foto: opsional, misalnya 'foto/avanza.webp' (latar transparan).
-//       Kalau diisi, foto dipakai menggantikan gambar ilustrasi.
+// foto: latar transparan, untuk hero. fotoKatalog: berlatar, untuk katalog dan detail.
+//       Keduanya dibuat otomatis oleh panel dari satu foto biasa. Kalau kosong, dipakai gambar ilustrasi.
 const MOBIL = [
   { id: 'brio', merek: 'Honda', nama: 'Brio', gambar: 'brio', cat: '#d3202f', kursi: 5, koper: 1, transmisi: ['Matic'], bbm: 'Bensin', harga: 300000,
     mesin: 1199, tenaga: 90, tangki: 35, ukuran: [3800, 1680, 1485], baris: [2, 3], cocok: 'Dalam kota, parkir sempit, berdua sampai berempat.',
-    foto: 'foto/brio.webp', kredit: { judul: '2020 Honda Brio Satya S 1.2 DD1 (20211001) 01', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2020_Honda_Brio_Satya_S_1.2_DD1_(20211001)_01.jpg' } },
+    unit: 2, foto: 'foto/brio.webp', fotoKatalog: 'foto/katalog/brio.webp', kredit: { judul: '2020 Honda Brio Satya S 1.2 DD1 (20211001) 01', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2020_Honda_Brio_Satya_S_1.2_DD1_(20211001)_01.jpg' } },
   { id: 'avanza', merek: 'Toyota', nama: 'Avanza', gambar: 'avanza', cat: '#f4f5f6', kursi: 7, koper: 2, transmisi: ['Manual', 'Matic'], bbm: 'Bensin', harga: 350000,
     mesin: 1496, tenaga: 106, tangki: 43, ukuran: [4395, 1730, 1700], baris: [2, 3, 2], cocok: 'Keluarga, antar jemput, dan perjalanan harian.',
-    foto: 'foto/avanza.webp', kredit: { judul: '2022 Toyota Avanza 1.5 G Toyota Safety Sense W101RE (20220403)', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2022_Toyota_Avanza_1.5_G_Toyota_Safety_Sense_W101RE_(20220403).jpg' } },
+    unit: 3, unggulan: true, foto: 'foto/avanza.webp', fotoKatalog: 'foto/katalog/avanza.webp', kredit: { judul: '2022 Toyota Avanza 1.5 G Toyota Safety Sense W101RE (20220403)', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2022_Toyota_Avanza_1.5_G_Toyota_Safety_Sense_W101RE_(20220403).jpg' } },
   { id: 'xpander', merek: 'Mitsubishi', nama: 'Xpander', gambar: 'xpander', cat: '#8d949c', kursi: 7, koper: 2, transmisi: ['Matic'], bbm: 'Bensin', harga: 400000,
     mesin: 1499, tenaga: 104, tangki: 45, ukuran: [4595, 1750, 1750], baris: [2, 3, 2], cocok: 'Keluarga yang sering ke luar kota.',
-    foto: 'foto/xpander.webp', kredit: { judul: '2024 Mitsubishi Xpander 1.5 GLS in Red Metallic, front right, 05-31-2024', oleh: 'Ethan Llamas', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2024_Mitsubishi_Xpander_1.5_GLS_in_Red_Metallic,_front_right,_05-31-2024.jpg' } },
+    unit: 2, foto: 'foto/xpander.webp', fotoKatalog: 'foto/katalog/xpander.webp', kredit: { judul: '2024 Mitsubishi Xpander 1.5 GLS in Red Metallic, front right, 05-31-2024', oleh: 'Ethan Llamas', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2024_Mitsubishi_Xpander_1.5_GLS_in_Red_Metallic,_front_right,_05-31-2024.jpg' } },
   { id: 'innova', merek: 'Toyota', nama: 'Innova Reborn', gambar: 'innova', cat: '#1f4e8c', kursi: 7, koper: 3, transmisi: ['Matic'], bbm: 'Bensin', harga: 600000,
     mesin: 1998, tenaga: 139, tangki: 55, ukuran: [4735, 1830, 1795], baris: [2, 3, 2], cocok: 'Perjalanan jauh dan tamu kantor.',
-    foto: 'foto/innova.webp', kredit: { judul: '2021 Toyota Kijang Innova 2.0 V Luxury (front), Citraland, West Surabaya', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Kijang_Innova_2.0_V_Luxury_(front),_Citraland,_West_Surabaya.jpg' } },
+    unit: 2, unggulan: true, foto: 'foto/innova.webp', fotoKatalog: 'foto/katalog/innova.webp', kredit: { judul: '2021 Toyota Kijang Innova 2.0 V Luxury (front), Citraland, West Surabaya', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Kijang_Innova_2.0_V_Luxury_(front),_Citraland,_West_Surabaya.jpg' } },
   { id: 'fortuner', merek: 'Toyota', nama: 'Fortuner', gambar: 'fortuner', cat: '#2b2e34', kursi: 7, koper: 3, transmisi: ['Matic'], bbm: 'Diesel', harga: 1100000,
     mesin: 2393, tenaga: 150, tangki: 80, ukuran: [4795, 1855, 1835], baris: [2, 3, 2], cocok: 'Jalan menanjak, proyek, dan acara resmi.',
-    foto: 'foto/fortuner.webp', kredit: { judul: '2021 Toyota Fortuner 2.4 TRD Sportivo (Indonesia) front view', oleh: 'Andra Febrian', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Fortuner_2.4_TRD_Sportivo_(Indonesia)_front_view.jpg' } },
+    unit: 1, foto: 'foto/fortuner.webp', fotoKatalog: 'foto/katalog/fortuner.webp', kredit: { judul: '2021 Toyota Fortuner 2.4 TRD Sportivo (Indonesia) front view', oleh: 'Andra Febrian', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2021_Toyota_Fortuner_2.4_TRD_Sportivo_(Indonesia)_front_view.jpg' } },
   { id: 'hiace', merek: 'Toyota', nama: 'Hiace', gambar: 'hiace', cat: '#fbfbfa', kursi: 15, koper: 6, transmisi: ['Manual'], bbm: 'Diesel', harga: 1200000, wajibSopir: true,
     mesin: 2982, tenaga: 136, tangki: 70, ukuran: [5380, 1880, 2285], baris: [3, 3, 3, 3, 4], cocok: 'Rombongan, wisata, dan acara kantor.',
-    foto: 'foto/hiace.webp', kredit: { judul: '2017 Toyota HiAce (front)', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2017_Toyota_HiAce_(front).jpg' } },
+    unit: 1, unggulan: true, foto: 'foto/hiace.webp', fotoKatalog: 'foto/katalog/hiace.webp', kredit: { judul: '2017 Toyota HiAce (front)', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2017_Toyota_HiAce_(front).jpg' } },
+];
+
+// Isi panel contoh. mulai dihitung dari hari ini: -1 berarti kemarin. Nama penyewa karangan.
+const BOOKING_CONTOH = [
+  { mobil: 'avanza', mulai: -1, hari: 3, nama: 'Ibu Ratna', status: 'jadi' },
+  { mobil: 'avanza', mulai: 0, hari: 2, nama: 'Pak Dimas', status: 'jadi' },
+  { mobil: 'innova', mulai: -3, hari: 3, nama: 'Pak Yusuf', status: 'jadi' },
+  { mobil: 'fortuner', mulai: 0, hari: 4, nama: 'Acara kantor', status: 'jadi' },
+  { mobil: 'xpander', mulai: 1, hari: 2, nama: 'Servis berkala', status: 'servis' },
+  { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', status: 'jadi' },
+  { mobil: 'innova', mulai: 2, hari: 3, nama: '', kode: 'R-4821', status: 'masuk' },
+  { mobil: 'brio', mulai: 1, hari: 1, nama: '', kode: 'R-1937', status: 'masuk' },
 ];

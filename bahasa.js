@@ -24,6 +24,7 @@ const INGGRIS = {
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari dengan sopir. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day with a driver. Is it available?',
   // beranda
   'Layanan kami': 'Our services', 'Lihat semua layanan': 'See all services',
+  'Panel admin': 'Admin panel', 'Penuh {n}': 'Full {n}', 'Penuh di tanggal ini': 'Full on these dates', 'Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.': 'Full on these dates. Try other dates or another car.', 'Kode booking: {n}': 'Booking code: {n}', 'Katalog mobil sedang disiapkan.': 'The car catalogue is being prepared.',
   'Pelanggan': 'Customers', 'Pelanggan kami': 'Our customers', 'logo contoh': 'sample logos', 'Armada pilihan': 'Featured cars', 'Lihat semua armada': 'See all cars',
   'Pilih tujuan': 'Choose a destination', 'Tujuan': 'Destination', 'Mau jalan ke mana?': 'Where are you going?', 'dari {kota}': 'from {kota}', 'perkiraan di jalan': 'estimated drive', 'Lihat mobilnya': 'See this car',
   'diedit': 'edited', '1 jam': '1 hour', '4 jam': '4 hours', '6 jam': '6 hours',

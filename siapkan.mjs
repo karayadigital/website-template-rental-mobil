@@ -10,14 +10,16 @@ const rp = n => 'Rp' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 const nama = [...new Set(m.map(x => x.nama))].slice(0, 4).join(', ');
 const mulai = rp(Math.min(...m.map(x => x.harga)));
+const isi0 = m.length ? `Sewa mobil di ${r.kota} mulai ${mulai} per hari. Pilih ${nama}, atur tanggal, lalu pesan lewat WhatsApp.` : r.tentang;
+const isi1 = m.length ? `Daftar ${m.length} mobil ${r.nama} dengan harga, jumlah kursi, dan spesifikasi lengkap. Mulai ${mulai} per hari.` : `Daftar mobil ${r.nama}.`;
 const HALAMAN = {
-  'index.html': [`${r.nama}, rental mobil ${r.kota}`, `Sewa mobil di ${r.kota} mulai ${mulai} per hari. Pilih ${nama}, atur tanggal, lalu pesan lewat WhatsApp.`],
-  'armada.html': [`Armada ${r.nama}`, `Daftar ${m.length} mobil ${r.nama} dengan harga, jumlah kursi, dan spesifikasi lengkap. Mulai ${mulai} per hari.`],
+  'index.html': [`${r.nama}, rental mobil ${r.kota}`, isi0],
+  'armada.html': [`Armada ${r.nama}`, isi1],
   'layanan.html': [`Layanan ${r.nama}`, `Sewa lepas kunci, dengan sopir, antar jemput bandara, bulanan, dan rombongan di ${r.kota}.`],
   'kontak.html': [`Kontak ${r.nama}`, `Alamat, peta, dan formulir email ${r.nama} di ${r.kota}.`],
 };
 const url = r.url.replace(/\/$/, '');
-const ikon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${r.tombol}"/><path d="M12 38l5-13q2-5 7-5h16q5 0 7 5l5 13v10H12z" fill="#fff"/><path d="M20 34l3-8h18l3 8z" fill="${r.tombol}"/></svg>`;
+const ikon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${r.tombol}"/><path transform="translate(12 12)" d="${r.tanda}" fill="#fff"/></svg>`;
 const nomor = r.wa.replace(/\D/g, '').replace(/^0/, '62');
 const bisnis = { '@context': 'https://schema.org', '@type': 'AutoRental', name: r.nama, legalName: r.perusahaan, email: r.email, address: r.alamat, geo: { '@type': 'GeoCoordinates', latitude: +r.titik.split(',')[0], longitude: +r.titik.split(',')[1] }, ...(url && { url }), ...(nomor && { telephone: '+' + nomor }) };
 

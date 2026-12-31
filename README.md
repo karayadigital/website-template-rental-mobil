@@ -16,3 +16,11 @@ Menu, footer, pilihan bahasa, dan detail mobil dibuat sekali di `situs.js` untuk
 Foto suasana (`foto/suasana`, diatur di `SUASANA`) selalu dapat lapisan gelap dari warna `bayang`. Tiap foto perlu versi `-kecil` selebar 960 px. Foto dengan isian `kredit` berlisensi CC BY atau CC BY-SA, jadi kreditnya di pojok foto wajib tetap ada; sisanya CC0.
 
 Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di panel detail mobil harus tetap ada.
+
+## Panel Sistem Booking
+
+`panel.html` mengatur mobil, jadwal, logo pelanggan, dan data rental. Tombol power di menu menyalakan atau mematikan sistem booking (`RENTAL.booking`). Kalau mati, website menjadi katalog biasa dengan WhatsApp.
+
+- Versi sekarang adalah contoh: semua perubahan disimpan di peramban (`simpanan.js`, `localStorage`), dan login belum ada. Untuk dipakai rental, `Simpanan` harus diganti server dengan login.
+- `foto-otomatis.js` membuat foto hero, foto katalog, dan logo seragam di peramban. Modelnya u2netp dari rembg (`mesin/mobil.onnx`) dan dijalankan dengan onnxruntime-web 1.31.1 (MIT). Fitur ini perlu alamat http, jadi tidak jalan kalau `panel.html` dibuka langsung dari folder.
+- Template kosong: panel, Pengaturan, Mulai dari template kosong.

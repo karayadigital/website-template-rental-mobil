@@ -2,10 +2,12 @@
   const isoLokal = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const hariLagi = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLokal(d); };
 
-  const awal = { kursi: '', trans: '', budget: '', mobil: MOBIL[Math.min(1, MOBIL.length - 1)].id, mulai: hariLagi(1), hari: 1, sopir: '' };
+  const awal = { kursi: '', trans: '', budget: '', mobil: (MOBIL.find(m => m.unggulan) || MOBIL[0])?.id, mulai: hariLagi(1), hari: 1, sopir: '' };
   const s = { ...awal };
   // Pilihan customer tetap ada kalau halaman dimuat ulang atau balik dari WhatsApp.
   try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa2') || '{}')); } catch {}
+  if (!MOBIL.some(m => m.id === s.mobil)) s.mobil = awal.mobil;
+  const kode = 'R-' + (1000 + Math.floor(Math.random() * 9000));
   if (s.mulai < hariLagi(0)) s.mulai = awal.mulai;
   const simpan = () => { try { sessionStorage.setItem('sewa2', JSON.stringify(s)); } catch {} };
 
@@ -107,15 +109,33 @@
     $('fSopir').options[0].disabled = !!m.wajibSopir;
     $('fSopir').value = sopir ? 'ya' : '';
     $('total').textContent = rp(total);
+    const habis = penuh(m, s);
+    $('penuh').hidden = !habis;
+    if (habis) $('penuh').textContent = T('Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.');
+    $('kirim').classList.toggle('mati', habis);
+    $('kirim').textContent = T(habis ? 'Penuh di tanggal ini' : 'Sewa sekarang');
     const tgl = tambah => { const d = new Date(s.mulai + 'T00:00'); d.setDate(d.getDate() + tambah); return d.toLocaleDateString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-    $('kirim').href = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) }), '', T('Apakah mobilnya tersedia?')].join('\n'));
+    $('kirim').href = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) }), ...(pakaiBooking() ? [T('Kode booking: {n}', { n: kode })] : []), '', T('Apakah mobilnya tersedia?')].join('\n'));
+    if (habis) $('kirim').removeAttribute('href');
   }
+  // Permintaan dicatat ke panel saat customer membuka WhatsApp. Unit baru terkunci setelah admin menyetujui.
+  $('kirim').addEventListener('click', () => {
+    const m = aktif();
+    if (!pakaiBooking() || !m || penuh(m, s)) return;
+    const lama = BOOKING.find(x => x.kode === kode), baru = { mobil: m.id, mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), nama: '', kode, status: 'masuk' };
+    if (lama) { if (lama.status === 'masuk') Object.assign(lama, baru); } else BOOKING.push({ id: kode, ...baru });
+    Simpanan.tulis({ ...(Simpanan.baca() || Simpanan.isi()), booking: BOOKING });
+  });
   const ubahSewa = () => { tampil(); simpan(); };
 
   // ---------- mulai ----------
   $('judul').textContent = T('Sewa mobil di {kota}, tinggal geser dan pilih', RENTAL);
   $('asal').textContent = T('dari {kota}', RENTAL);
-  $('kisi').innerHTML = PILIHAN.map(id => kartuMobil(MOBIL.find(m => m.id === id))).join('');
+  const pilihan = MOBIL.filter(m => m.unggulan).concat(MOBIL.filter(m => !m.unggulan)).slice(0, 3);
+  $('kisi').innerHTML = pilihan.map(kartuMobil).join('');
+  $('armada').hidden = !MOBIL.length;
+  $('pelanggan').hidden = !PELANGGAN.length;
+  if (!MOBIL.length) { $('kosong').innerHTML = `<p>${T('Katalog mobil sedang disiapkan.')}</p><a class="utama" target="_blank" rel="noopener" href="${wa(T('Halo {nama}, saya mau konsultasi soal sewa mobil.', RENTAL))}">${T('Tanya lewat WhatsApp')}</a>`; $('saring').hidden = true; }
   $('mozaik').innerHTML = LAYANAN.map(l => `<li><a class="berfoto" href="layanan.html#${aman(l.id)}">${latar(l.foto, true)}<h3>${aman(l.judul)}</h3><p>${aman(l.isi)}</p></a>${kredit(l.foto)}</li>`).join('');
   $('daftarTanya').innerHTML = TANYA.map(q => `<details><summary>${aman(q.t)}</summary><p>${aman(q.j)}</p></details>`).join('');
 
@@ -127,10 +147,11 @@
   };
 
   // ---------- logo pelanggan ----------
-  const logo = p => `<li>${p.logo ? `<img src="${aman(p.logo)}" alt="${aman(p.nama)}">` : `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="${aman(p.bentuk)}"/></svg>${aman(p.nama)}`}</li>`;
-  const deret = d => { const isi = d.map(logo).join(''); return `<div class="deret"><ul>${isi}</ul><ul aria-hidden="true">${isi}</ul></div>`; };
+  const logo = p => `<li>${p.logo ? `<img src="${aman(p.logo)}" alt="${aman(p.nama)}">` : `${p.bentuk ? `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="${aman(p.bentuk)}"/></svg>` : ''}${aman(p.nama)}`}</li>`;
+  const deret = d => { const isi = Array(Math.ceil(6 / Math.max(1, d.length))).fill(d.map(logo).join('')).join(''); return `<div class="deret"><ul>${isi}</ul><ul aria-hidden="true">${isi}</ul></div>`; };
   const tengah = Math.ceil(PELANGGAN.length / 2);
-  $('logo').innerHTML = deret(PELANGGAN.slice(0, tengah)) + deret(PELANGGAN.slice(tengah));
+  $('logo').innerHTML = PELANGGAN.length < 6 ? deret(PELANGGAN) : deret(PELANGGAN.slice(0, tengah)) + deret(PELANGGAN.slice(tengah));
+  document.querySelector('#pelanggan small').hidden = !PELANGGAN.some(p => p.bentuk);
 
   // ---------- tujuan perjalanan ----------
   $('tujuan').innerHTML = TUJUAN.map((x, i) => `<label><input type="radio" name="tujuan" id="tujuan-${aman(x.id)}" value="${i}"${i ? '' : ' checked'}><span>${aman(x.nama)}</span></label>`).join('');
@@ -140,6 +161,8 @@
     $('kreditTujuan').innerHTML = kredit(x.foto);
     $('km').textContent = x.km + ' km';
     $('jamJalan').textContent = x.jam;
+    document.querySelector('.saran').hidden = $('lihatSaran').hidden = !m;
+    if (!m) return;
     $('saran').textContent = `${m.merek} ${m.nama}`;
     $('alasan').textContent = x.isi;
     $('lihatSaran').onclick = () => bukaDetail(m.id);
@@ -163,6 +186,6 @@
     for (const id of ['fKursi', 'fTrans', 'fBudget']) $(id).value = '';
     saring();
   }
-  $('reset').addEventListener('click', bersihkan);
+  $('reset')?.addEventListener('click', bersihkan);
   saring();
 }

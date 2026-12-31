@@ -47,7 +47,7 @@ const BENTUK = {
 
 let nomorGambar = 0;
 function gambarMobil(m) {
-  const b = BENTUK[m.gambar], id = 'g' + (++nomorGambar), sill = b.pijakan ? -50 : -34;
+  const b = BENTUK[m.gambar] || BENTUK[m.kursi <= 5 ? 'brio' : m.kursi <= 8 ? 'avanza' : 'hiace'], id = 'g' + (++nomorGambar), sill = b.pijakan ? -50 : -34;
   const roda = b.roda.map(x => `<circle cx="${x}" cy="${-b.r}" r="${b.r + 7}" fill="#111317"/>
     <g transform="translate(${x} ${-b.r})"><circle r="${b.r}" fill="#1d1f24"/><circle r="${b.r - 9}" fill="#c9ced4"/><circle r="${b.r - 12}" fill="#4b5058"/>
     <g class="velg">${[0, 72, 144, 216, 288].map(a => `<path d="M-4,0L-6,${-(b.r - 10)}H6L4,0Z" fill="#dfe3e7" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#aab0b8"/></g></g>`).join('');
@@ -58,7 +58,7 @@ function gambarMobil(m) {
   <path d="M13,${sill - 6}H${b.L - 13}L${b.L - 24},${sill + 15}H26Z" fill="#23262b"/>
   <path d="M${b.roda[0]},-18H${b.roda[1]}V${sill - 8}H${b.roda[0]}Z" fill="#111317"/>
   ${b.rel ? `<path d="${b.rel}" fill="none" stroke="#3b3f46" stroke-width="5" stroke-linecap="round"/>` : ''}
-  <path d="${b.bodi}" fill="${m.cat}"/><path d="${b.bodi}" fill="url(#${id}s)"/>
+  <path d="${b.bodi}" fill="${m.cat || '#c9ced4'}"/><path d="${b.bodi}" fill="url(#${id}s)"/>
   <g clip-path="url(#${id})"><path d="M0,${sill + 14}H${b.L}V0H0Z" fill="#23262b"/>
   <path d="${b.garis}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/><path d="${b.garis}" transform="translate(0 3)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
   <path d="${b.pintu.map(x => `M${x},-140V${sill + 4}`).join('')}" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
@@ -67,6 +67,6 @@ function gambarMobil(m) {
   <path d="${b.lampu}" fill="#eef6fb" stroke="#2a2d33" stroke-width="2"/><path d="${b.ekor}" fill="#c4121f" stroke="#5d0a10" stroke-width="1.5"/></g>
   <path d="${b.kaca}" fill="#1b2733"/><g clip-path="url(#${id}k)"><path d="M${b.L * .36},-262h70l-90,150h-70ZM${b.L * .72},-262h34l-90,150h-34Z" fill="#fff" opacity=".13"/>
   <path d="${b.tiang.map(x => `M${x},-262V-100`).join('')}" stroke="#0c1117" stroke-width="9"/></g>
-  <path d="M${b.pintu[0] + 14},${b.gambar === 'hiace' ? -150 : -122}q-18,-16 2,-18h16v18Z" fill="${m.cat}" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+  <path d="M${b.pintu[0] + 14},${b.gambar === 'hiace' ? -150 : -122}q-18,-16 2,-18h16v18Z" fill="${m.cat || '#c9ced4'}" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
   ${roda}</svg>`;
 }
