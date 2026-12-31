@@ -40,3 +40,7 @@ Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa men
 ### Jenis kendaraan
 
 `jenis` di tiap isi `MOBIL`: `mobil`, `motor`, `bus`, `truk`, atau `lain` (daftarnya `JENIS` di `simpanan.js`). Saringan jenis di website muncul kalau ada lebih dari satu jenis. Kata "mobil" di tulisan website otomatis menjadi "motor" atau "kendaraan" sesuai armadanya.
+
+## Pasang di Cloudflare
+
+Worker `karsa-rental` hanya berisi file statis. `alat/pasang.mjs` menyiapkan manifest dan mengunggah file; sesi unggah dan pemasangannya lewat API Cloudflare. Isi `url` di `data.js` dengan alamat website, lalu jalankan `node siapkan.mjs` sebelum memasang.

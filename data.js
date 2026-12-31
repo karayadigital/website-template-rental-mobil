@@ -16,7 +16,7 @@ const RENTAL = {
   tombol: '#1f4068', // tombol utama
   aksen: '#1f4068', // ikon dan detail kecil
   bayang: '#0e1f33', // lapisan gelap di atas foto, pilih warna tua
-  url: '', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
+  url: 'https://karsa-rental.karsarayadigital.workers.dev', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
   // Nomor WhatsApp. Kalau kosong, pengirim memilih sendiri kontaknya.
   wa: '087776999370',
   email: 'info@karsarental.com', // tujuan form di halaman Kontak
