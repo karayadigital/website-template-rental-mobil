@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lintas Rental</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pilih mobil, atur tanggal, lalu sewa lewat WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong id="namaRental"></strong>
+  <span id="kota"></span>
+</header>
+<main>
+  <section class="atas">
+    <h1>Geser, pilih mobilnya, langsung sewa</h1>
+    <form id="saring" aria-label="Saring mobil">
+      <fieldset><legend>Kursi</legend><div class="pilih" id="fKursi"></div></fieldset>
+      <fieldset><legend>Transmisi</legend><div class="pilih" id="fTrans"></div></fieldset>
+      <label class="budget" for="budget"><span>Budget sampai <output id="budgetTeks" for="budget"></output> per hari</span>
+        <input type="range" id="budget" step="50000"></label>
+    </form>
+  </section>
+
+  <section class="panggung" aria-label="Katalog mobil">
+    <svg class="bukit" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0,200V130C120,110 200,60 300,64C420,70 480,140 620,130C760,120 820,20 930,18C1050,18 1110,120 1240,124C1380,126 1450,80 1600,96V200Z"/></svg>
+    <div class="trotoar"></div>
+    <ul id="rel" tabindex="0" aria-label="Geser untuk ganti mobil"></ul>
+    <div class="kosong" id="kosong" hidden><p>Belum ada mobil yang pas dengan pilihan ini.</p><button type="button" id="reset">Tampilkan semua mobil</button></div>
+    <nav id="navigasi" aria-label="Ganti mobil">
+      <button type="button" id="prev" aria-label="Mobil sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="hitung" aria-live="polite"></span>
+      <button type="button" id="next" aria-label="Mobil berikutnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </nav>
+  </section>
+
+  <section class="jalan" id="detail" aria-label="Detail dan sewa">
+    <dl id="spek"></dl>
+    <form id="sewa">
+      <label for="mulai">Mulai sewa<input type="date" id="mulai" required></label>
+      <div class="hari"><span id="lamaLabel">Lama sewa</span><div class="langkah" role="group" aria-labelledby="lamaLabel">
+        <button type="button" id="kurang" aria-label="Kurangi hari">−</button><output id="hari"></output><button type="button" id="tambah" aria-label="Tambah hari">+</button></div></div>
+      <fieldset><legend>Pengemudi</legend><div class="pilih" id="fSopir"></div><small id="ketSopir"></small></fieldset>
+    </form>
+    <div class="bayar">
+      <div class="plat"><b id="harga"></b><span>per hari</span></div>
+      <p>Estimasi <span id="rinci"></span> <strong id="total"></strong></p>
+      <a id="kirim" target="_blank" rel="noopener"></a>
+    </div>
+  </section>
+</main>
+<footer id="catatan"></footer>
+<script src="data.js"></script>
+<script src="gambar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
