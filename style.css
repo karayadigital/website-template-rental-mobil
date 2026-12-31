@@ -71,7 +71,8 @@ input[type=date]{padding:0 12px}
 .langkah button{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1}
 .langkah button:disabled{opacity:.3}
 .langkah output{font-weight:500;white-space:nowrap}
-#sewa strong{display:block;margin-top:4px;color:var(--tinta);font-size:22px;line-height:46px;letter-spacing:-.02em;white-space:nowrap}
+#sewa strong{display:block;margin-top:4px;color:var(--tinta);font-size:22px;line-height:28px;letter-spacing:-.02em;white-space:nowrap}
+#sewa small{display:block;min-height:18px;font-size:14px;line-height:18px;white-space:nowrap}
 
 /* ---- isi compro ---- */
 section{padding:clamp(64px,9vw,112px) var(--tepi);scroll-margin-top:0}

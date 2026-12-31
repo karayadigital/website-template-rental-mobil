@@ -12,6 +12,7 @@ const Simpanan = {
   pasang(d) {
     Object.assign(RENTAL, d.rental);
     for (const [wadah, isi] of [[MOBIL, d.mobil], [PELANGGAN, d.pelanggan], [BOOKING, d.booking]]) if (Array.isArray(isi)) wadah.splice(0, wadah.length, ...isi);
+    BOOKING.forEach(rapikan);
   },
   baca() { try { return JSON.parse(localStorage.getItem(this.kunci)); } catch { return null; } },
   // false kalau penyimpanan penuh atau diblokir peramban.
@@ -19,18 +20,40 @@ const Simpanan = {
   contohLagi() { try { localStorage.removeItem(this.kunci); } catch {} },
 };
 
-// status 'jadi' dan 'servis' mengunci satu unit. 'masuk' baru permintaan dari website, belum mengunci.
-const mengunci = b => b.status !== 'masuk';
+// Alur booking: masuk (permintaan) > tunggu (menunggu DP) > jadi (DP diterima) > jalan (mobil keluar) > selesai.
+// Bisa berhenti di tolak atau batal. servis: unit tidak bisa disewa. Aturan pindah status ada di aturan.js.
+// Yang mengunci unit: tunggu selama batas DP belum lewat, jadi, jalan, dan servis.
+const dpLewat = b => b.status === 'tunggu' && !(b.batas > Date.now());
+const mengunci = b => ['jadi', 'jalan', 'servis'].includes(b.status) || (b.status === 'tunggu' && !dpLewat(b));
 const kembali = b => Tanggal.tambah(b.mulai, b.hari);
-const terpakai = (id, iso, kecuali) => BOOKING.filter(b => b.mobil === id && mengunci(b) && b.id !== kecuali && b.mulai <= iso && iso < kembali(b)).length;
+// Mobil yang telat kembali tetap terhitung keluar sampai benar-benar diterima lagi.
+const akhirKunci = b => ['jalan', 'servis'].includes(b.status) && kembali(b) < Tanggal.hariIni() ? Tanggal.tambah(Tanggal.hariIni(), 1) : kembali(b);
+const terpakai = (id, iso, kecuali) => BOOKING.filter(b => b.mobil === id && mengunci(b) && b.id !== kecuali && b.mulai <= iso && iso < akhirKunci(b)).length;
 const sisaUnit = (m, mulai, hari, kecuali) => Math.min(...Array.from({ length: hari }, (_, i) => (m.unit ?? 1) - terpakai(m.id, Tanggal.tambah(mulai, i), kecuali)));
+// Harga disalin ke booking saat dibuat, jadi perubahan harga mobil tidak mengubah booking yang sudah ada.
+const totalSewa = b => ((b.harga || 0) + (b.sopir ? b.tarifSopir || 0 : 0)) * b.hari + (b.tambahan || 0);
+const hitungDp = total => Math.min(total, Math.ceil(total * (RENTAL.dpPersen || 30) / 1e5) * 1000);
+const kodeBaru = () => { let k; do k = 'R-' + (1000 + Math.floor(Math.random() * 9000)); while (BOOKING.some(b => b.kode === k)); return k; };
+// Melengkapi booking dari data contoh dan dari versi panel sebelumnya.
+const rapikan = (b, i) => {
+  if (b.riwayat) return b;
+  const m = MOBIL.find(x => x.id === b.mobil), k = Tanggal.hariIni();
+  if (b.status === 'jadi' && b.mulai <= k && !b.tetap) b.status = kembali(b) < k ? 'selesai' : 'jalan';
+  Object.assign(b, { kode: b.kode || 'R-' + (2101 + i * 37), mobilNama: m ? `${m.merek} ${m.nama}` : '', harga: m?.harga || 0, tarifSopir: RENTAL.sopirPerHari || 0, sopir: !!(b.sopir || m?.wajibSopir), dibayar: 0, riwayat: [] });
+  if (b.status === 'servis') return b;
+  if (b.status !== 'masuk') b.dp = hitungDp(totalSewa(b));
+  if (b.status === 'jadi') b.dibayar = b.dp;
+  if (['jalan', 'selesai'].includes(b.status)) b.dibayar = totalSewa(b);
+  if (b.status === 'tunggu') b.batas = Date.now() + 2 * 36e5;
+  return b;
+};
 const pakaiBooking = () => RENTAL.booking !== false;
 const barisKursi = m => m.baris || ({ 2: [2], 4: [2, 2], 5: [2, 3], 6: [2, 2, 2], 7: [2, 3, 2], 8: [2, 3, 3], 15: [3, 3, 3, 3, 4] })[m.kursi] || [2, ...Array(Math.floor((m.kursi - 2) / 3)).fill(3), ...((m.kursi - 2) % 3 ? [(m.kursi - 2) % 3] : [])];
 
 {
   const d = Simpanan.baca();
   if (d) Simpanan.pasang(d);
-  else if (typeof BOOKING_CONTOH !== 'undefined') BOOKING.push(...BOOKING_CONTOH.map((b, i) => ({ id: 'contoh-' + i, ...b, mulai: Tanggal.tambah(Tanggal.hariIni(), b.mulai) })));
+  else if (typeof BOOKING_CONTOH !== 'undefined') BOOKING.push(...BOOKING_CONTOH.map((b, i) => ({ id: 'contoh-' + i, ...b, mulai: Tanggal.tambah(Tanggal.hariIni(), b.mulai) })).map(rapikan));
   // Website hanya menampilkan mobil yang tidak disembunyikan. Panel tetap melihat semuanya.
   if (document.body.dataset.halaman !== 'panel') MOBIL.splice(0, MOBIL.length, ...MOBIL.filter(m => !m.sembunyi));
 }

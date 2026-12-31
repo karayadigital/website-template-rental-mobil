@@ -7,7 +7,12 @@
   // Pilihan customer tetap ada kalau halaman dimuat ulang atau balik dari WhatsApp.
   try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa2') || '{}')); } catch {}
   if (!MOBIL.some(m => m.id === s.mobil)) s.mobil = awal.mobil;
-  const kode = 'R-' + (1000 + Math.floor(Math.random() * 9000));
+  // Satu kode untuk satu permintaan. Mobil yang sama memperbarui permintaannya selama belum diproses admin, mobil lain dapat kode baru.
+  let milik = [];
+  try { milik = JSON.parse(localStorage.getItem('kode-sewa') || '[]'); } catch {}
+  let calon = kodeBaru();
+  const permintaanku = m => BOOKING.find(b => b.status === 'masuk' && b.mobil === m.id && milik.includes(b.kode));
+  const kodeUntuk = m => permintaanku(m)?.kode || calon;
   if (s.mulai < hariLagi(0)) s.mulai = awal.mulai;
   const simpan = () => { try { sessionStorage.setItem('sewa2', JSON.stringify(s)); } catch {} };
 
@@ -109,23 +114,37 @@
     $('fSopir').options[0].disabled = !!m.wajibSopir;
     $('fSopir').value = sopir ? 'ya' : '';
     $('total').textContent = rp(total);
-    const habis = penuh(m, s);
+    const habis = penuh(m, s), dp = hitungDp(total);
+    $('dp').textContent = pakaiBooking() ? T('DP {n}', { n: rp(dp) }) : '';
     $('penuh').hidden = !habis;
     if (habis) $('penuh').textContent = T('Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.');
     $('kirim').classList.toggle('mati', habis);
     $('kirim').textContent = T(habis ? 'Penuh di tanggal ini' : 'Sewa sekarang');
     const tgl = tambah => { const d = new Date(s.mulai + 'T00:00'); d.setDate(d.getDate() + tambah); return d.toLocaleDateString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-    $('kirim').href = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) }), ...(pakaiBooking() ? [T('Kode booking: {n}', { n: kode })] : []), '', T('Apakah mobilnya tersedia?')].join('\n'));
+    $('kirim').href = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) }), ...(pakaiBooking() ? [T('DP setelah dikonfirmasi admin: {n}', { n: rp(dp) }), T('Kode booking: {n}', { n: kodeUntuk(m) })] : []), '', T('Apakah mobilnya tersedia?')].join('\n'));
     if (habis) $('kirim').removeAttribute('href');
   }
-  // Permintaan dicatat ke panel saat customer membuka WhatsApp. Unit baru terkunci setelah admin menyetujui.
-  $('kirim').addEventListener('click', () => {
-    const m = aktif();
-    if (!pakaiBooking() || !m || penuh(m, s)) return;
-    const lama = BOOKING.find(x => x.kode === kode), baru = { mobil: m.id, mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), nama: '', kode, status: 'masuk' };
-    if (lama) { if (lama.status === 'masuk') Object.assign(lama, baru); } else BOOKING.push({ id: kode, ...baru });
-    Simpanan.tulis({ ...(Simpanan.baca() || Simpanan.isi()), booking: BOOKING });
+  // Permintaan dicatat ke panel saat customer membuka WhatsApp. Unit belum terkunci sampai admin memproses DP.
+  const segarkan = () => { const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); RENTAL.booking = d.rental?.booking; } return d; };
+  $('kirim').addEventListener('click', e => {
+    const m = aktif(), d = segarkan(); // baca lagi, admin bisa saja baru mengubah jadwal
+    if (!pakaiBooking() || !m) return;
+    if (penuh(m, s)) { e.preventDefault(); return tampil(); }
+    if (BOOKING.some(b => b.kode === calon)) calon = kodeBaru();
+    const lama = permintaanku(m), kode = lama?.kode || calon;
+    const isi = { mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0 };
+    const catat = t => ({ w: new Date().toISOString(), t });
+    if (lama) { if (Object.keys(isi).some(k => lama[k] !== isi[k])) { Object.assign(lama, isi); lama.riwayat.push(catat('Customer mengubah permintaan di website')); } }
+    else {
+      BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, nama: '', telp: '', status: 'masuk', dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
+      milik.push(kode);
+      try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {}
+    }
+    Simpanan.tulis({ ...(d || Simpanan.isi()), booking: BOOKING });
+    tampil(); // tautan yang dibuka memakai kode yang sama
+    calon = kodeBaru();
   });
+  addEventListener('storage', e => { if (e.key === Simpanan.kunci) { segarkan(); tampil(); } });
   const ubahSewa = () => { tampil(); simpan(); };
 
   // ---------- mulai ----------
@@ -177,7 +196,8 @@
   opsi('fBudget', 'budget', [['', T('Harga')], ['semua', T('Semua')], ...unik(MOBIL.map(m => m.harga)).sort((a, b) => a - b).slice(0, -1).map(h => [h, T('Sampai {n}', { n: rp(h) })])], saring);
   opsi('fSopir', 'sopir', [['', T('Lepas kunci')], ['ya', T('Dengan sopir (+{n})', { n: rp(RENTAL.sopirPerHari) })]], ubahSewa);
   $('mulai').min = hariLagi(0);
-  $('mulai').addEventListener('change', e => { if (e.target.value >= hariLagi(0)) s.mulai = e.target.value; ubahSewa(); });
+  $('mulai').max = hariLagi(365);
+  $('mulai').addEventListener('change', e => { if (e.target.value >= hariLagi(0) && e.target.value <= hariLagi(365)) s.mulai = e.target.value; ubahSewa(); });
   $('kurang').addEventListener('click', () => { s.hari--; ubahSewa(); });
   $('tambah').addEventListener('click', () => { s.hari++; ubahSewa(); });
   for (const f of ['saring', 'sewa']) $(f).addEventListener('submit', e => e.preventDefault());

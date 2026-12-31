@@ -24,3 +24,9 @@ Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di 
 - Versi sekarang adalah contoh: semua perubahan disimpan di peramban (`simpanan.js`, `localStorage`), dan login belum ada. Untuk dipakai rental, `Simpanan` harus diganti server dengan login.
 - `foto-otomatis.js` membuat foto hero, foto katalog, dan logo seragam di peramban. Modelnya u2netp dari rembg (`mesin/mobil.onnx`) dan dijalankan dengan onnxruntime-web 1.31.1 (MIT). Fitur ini perlu alamat http, jadi tidak jalan kalau `panel.html` dibuka langsung dari folder.
 - Template kosong: panel, Pengaturan, Mulai dari template kosong.
+
+### Alur booking
+
+Permintaan baru (belum mengunci unit) > Menunggu DP (unit ditahan sampai batas `dpJam`) > DP diterima (booking jadi) > Sedang disewa > Selesai. Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
+
+Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di `simpanan.js`. Server nanti harus memeriksa aturan yang sama, karena pemeriksaan di peramban bisa dilewati.

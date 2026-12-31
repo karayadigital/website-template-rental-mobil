@@ -21,6 +21,9 @@ const RENTAL = {
   wa: '087776999370',
   email: 'info@karsarental.com', // tujuan form di halaman Kontak
   sopirPerHari: 150000,
+  dpPersen: 30, // DP dari total sewa, dalam persen
+  dpJam: 3, // batas waktu bayar DP. Selama itu unitnya ditahan, setelah lewat dilepas lagi.
+  rekening: '', // tujuan transfer DP, ikut tertulis di pesan WhatsApp ke customer
   alamat: 'Jl. H. Basir No.71, RT.1/RW.5, Pd. Kacang Bar., Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15226',
   titik: '-6.2464719,106.6832894', // koordinat dari Google Maps
   peta: 'https://www.google.com/maps/place/Karaya+Digital/@-6.2464719,106.6832894,17z/data=!4m6!3m5!1s0x2e69fb301d92ef97:0xc5d896c64448f065!8m2!3d-6.2464719!4d106.6832894',
@@ -103,6 +106,7 @@ const LAYANAN = [
 ];
 
 const TANYA = [
+  { t: 'Kapan booking saya dianggap jadi?', j: 'Setelah DP diterima dan admin mengonfirmasi lewat WhatsApp. Sebelum itu mobil belum terkunci untuk kamu.' },
   { t: 'Apa syarat sewa lepas kunci?', j: 'KTP dan SIM A yang masih berlaku. Admin bisa meminta jaminan tambahan sebelum mobil diserahkan.' },
   { t: 'Apakah harga sudah termasuk bensin?', j: 'Belum. Mobil diserahkan dan dikembalikan dengan isi bensin yang sama.' },
   { t: 'Bagaimana kalau telat mengembalikan?', j: 'Kabari admin lewat WhatsApp secepatnya. Kelebihan waktu dihitung per jam.' },
@@ -140,12 +144,13 @@ const MOBIL = [
 
 // Isi panel contoh. mulai dihitung dari hari ini: -1 berarti kemarin. Nama penyewa karangan.
 const BOOKING_CONTOH = [
-  { mobil: 'avanza', mulai: -1, hari: 3, nama: 'Ibu Ratna', status: 'jadi' },
-  { mobil: 'avanza', mulai: 0, hari: 2, nama: 'Pak Dimas', status: 'jadi' },
-  { mobil: 'innova', mulai: -3, hari: 3, nama: 'Pak Yusuf', status: 'jadi' },
-  { mobil: 'fortuner', mulai: 0, hari: 4, nama: 'Acara kantor', status: 'jadi' },
+  { mobil: 'avanza', mulai: -1, hari: 3, nama: 'Ibu Ratna', telp: '', status: 'jalan' },
+  { mobil: 'avanza', mulai: 0, hari: 2, nama: 'Pak Dimas', telp: '', status: 'jadi', tetap: true },
+  { mobil: 'innova', mulai: -3, hari: 3, nama: 'Pak Yusuf', telp: '', status: 'jalan' },
+  { mobil: 'fortuner', mulai: 0, hari: 4, nama: 'Acara kantor', telp: '', status: 'jalan' },
   { mobil: 'xpander', mulai: 1, hari: 2, nama: 'Servis berkala', status: 'servis' },
-  { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', status: 'jadi' },
+  { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', telp: '', status: 'jadi' },
+  { mobil: 'xpander', mulai: 4, hari: 2, nama: 'Ibu Sari', telp: '', status: 'tunggu' },
   { mobil: 'innova', mulai: 2, hari: 3, nama: '', kode: 'R-4821', status: 'masuk' },
   { mobil: 'brio', mulai: 1, hari: 1, nama: '', kode: 'R-1937', status: 'masuk' },
 ];

@@ -24,6 +24,8 @@ const INGGRIS = {
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari dengan sopir. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day with a driver. Is it available?',
   // beranda
   'Layanan kami': 'Our services', 'Lihat semua layanan': 'See all services',
+  'DP {n}': 'Deposit {n}', 'DP setelah dikonfirmasi admin: {n}': 'Deposit once our admin confirms: {n}', 'Bayar DP': 'Pay the deposit', 'Mobil terkunci untuk kamu setelah DP diterima dan admin mengonfirmasi.': 'The car is locked for you once the deposit is received and our admin confirms.',
+  'Kapan booking saya dianggap jadi?': 'When is my booking confirmed?', 'Setelah DP diterima dan admin mengonfirmasi lewat WhatsApp. Sebelum itu mobil belum terkunci untuk kamu.': 'Once the deposit is received and our admin confirms on WhatsApp. Until then the car is not locked for you.',
   'Panel admin': 'Admin panel', 'Penuh {n}': 'Full {n}', 'Penuh di tanggal ini': 'Full on these dates', 'Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.': 'Full on these dates. Try other dates or another car.', 'Kode booking: {n}': 'Booking code: {n}', 'Katalog mobil sedang disiapkan.': 'The car catalogue is being prepared.',
   'Pelanggan': 'Customers', 'Pelanggan kami': 'Our customers', 'logo contoh': 'sample logos', 'Armada pilihan': 'Featured cars', 'Lihat semua armada': 'See all cars',
   'Pilih tujuan': 'Choose a destination', 'Tujuan': 'Destination', 'Mau jalan ke mana?': 'Where are you going?', 'dari {kota}': 'from {kota}', 'perkiraan di jalan': 'estimated drive', 'Lihat mobilnya': 'See this car',
@@ -37,7 +39,7 @@ const INGGRIS = {
   'Kursi baris kedua lega untuk perjalanan tol yang panjang.': 'A roomy second row for the long toll road drive.',
   'Kabin tujuh kursi dan irit untuk perjalanan sehari penuh.': 'A fuel-saving seven-seater for a full day on the road.',
   'Cara sewa': 'How to rent', 'Pilih mobil dan tanggal': 'Choose a car and dates', 'Geser katalog, lalu atur tanggal, lama sewa, dan pengemudi. Estimasi harganya langsung terlihat.': 'Swipe the catalog, then set the date, rental length and driver. You see the estimated price right away.',
-  'Kirim lewat WhatsApp': 'Send it on WhatsApp', 'Pesannya sudah terisi otomatis. Admin membalas dengan ketersediaan mobil dan cara pembayaran.': 'The message is already filled in. Our admin replies with availability and how to pay.',
+  'Kirim lewat WhatsApp': 'Send it on WhatsApp', 'Pesannya sudah terisi otomatis. Admin mengecek mobilnya, lalu mengirim cara bayar DP.': 'The message is already filled in. Our admin checks the car, then sends how to pay the deposit.',
   'Terima mobilnya': 'Get the car', 'Ambil di kantor atau minta diantar. Cek kondisi mobil bersama petugas sebelum berangkat.': 'Pick it up at our office or have it delivered. Check the car with our staff before you leave.',
   'Yang sering ditanyakan': 'Common questions',
   'Apa syarat sewa lepas kunci?': 'What do I need for a self-drive rental?', 'KTP dan SIM A yang masih berlaku. Admin bisa meminta jaminan tambahan sebelum mobil diserahkan.': 'A valid ID card and a car driving licence. Our admin may ask for an extra deposit before handing over the car.',
