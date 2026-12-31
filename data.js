@@ -42,9 +42,12 @@ const SUASANA = {
   teh: { foto: 'foto/suasana/teh.webp', lebar: 1920, fokus: '50% 55%', kredit: { teks: 'Foto: Maxbowen888', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Kebun_Teh_Cukul.jpg' } }, // Kebun teh Cukul, Pangalengan, Bandung Selatan
   pantai: { foto: 'foto/suasana/pantai.webp', lebar: 1920, fokus: '60% 60%', kredit: { teks: 'Foto: Midori', lisensi: 'CC BY 3.0', urlLisensi: 'https://creativecommons.org/licenses/by/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Barakuda_Beach_2_Karimun_Jawa.jpg' } }, // Pantai Barakuda, Karimunjawa (bukan Anyer, jangan ditulis Anyer)
   borobudur: { foto: 'foto/suasana/borobudur.webp', lebar: 1920, fokus: '70% 45%', kredit: { teks: 'Photo by CEphoto, Uwe Aranas', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-01.jpg' } }, // Stupa Candi Borobudur pagi hari
+  semarang: { foto: 'foto/suasana/semarang.webp', lebar: 1920, fokus: '50% 40%', kredit: { teks: 'Foto: Philip Nalangan', lisensi: 'CC BY 4.0', urlLisensi: 'https://creativecommons.org/licenses/by/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Lawang_Sewu_Semarang_Indonesia_3.jpg' } }, // Lawang Sewu, Semarang
+  'jakarta-ikon': { foto: 'foto/suasana/jakarta-ikon.webp', lebar: 1920, fokus: '72% 45%', kredit: { teks: 'Foto: Gunawan Kartapranata', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Jakarta_Panorama.jpg' } }, // Monas dan pusat kota Jakarta (foto 2008)
+  soetta: { foto: 'foto/suasana/soetta.webp', lebar: 1920, fokus: '20% 45%', kredit: { teks: 'Foto: Bryan 395', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Soekarno-HattaTerminal3.jpg' } }, // Bandara Soekarno-Hatta (foto 2009, jangan ditulis Terminal 3 yang sekarang)
 };
-// Foto untuk bagian yang bukan layanan atau tujuan.
-const LATAR = { beranda: 'jakarta', armada: 'tol', kontak: 'jakarta', cara: 'kunci', ajakan: 'dasbor' };
+// Foto untuk bagian yang bukan layanan atau tujuan. Kosongkan ('') untuk latar warna polos.
+const LATAR = { beranda: 'jakarta', armada: 'tol', kontak: '', cara: 'kunci', ajakan: 'dasbor' };
 
 // Logo pelanggan. Semua nama di bawah ini fiktif. Ganti dengan pelanggan asli yang sudah memberi izin.
 // logo: file gambar opsional, misalnya 'logo/nama.svg'. Kalau kosong, dipakai bentuk dan nama.
@@ -66,9 +69,9 @@ const PELANGGAN = [
 // Perkiraan jarak dan waktu dari Tangerang Selatan lewat jalan darat.
 const TUJUAN = [
   { id: 'pangalengan', foto: 'teh', nama: 'Pangalengan', km: 195, jam: '4 jam', mobil: 'fortuner', isi: 'Banyak tanjakan. Mesin diesel 2.400 cc lebih santai saat mobil penuh.' },
-  { id: 'bandara', foto: 'bandara', nama: 'Bandara Soetta', km: 25, jam: '45 menit', mobil: 'avanza', isi: 'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.' },
-  { id: 'jakarta', foto: 'jakarta', nama: 'Jakarta', km: 25, jam: '1 jam', mobil: 'brio', isi: 'Ringkas di jalan padat dan gampang parkir di gedung.' },
-  { id: 'semarang', foto: 'tol', nama: 'Semarang', km: 460, jam: '6 jam', mobil: 'innova', isi: 'Kursi baris kedua lega untuk perjalanan tol yang panjang.' },
+  { id: 'bandara', foto: 'soetta', nama: 'Bandara Soetta', km: 25, jam: '45 menit', mobil: 'avanza', isi: 'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.' },
+  { id: 'jakarta', foto: 'jakarta-ikon', nama: 'Jakarta', km: 25, jam: '1 jam', mobil: 'brio', isi: 'Ringkas di jalan padat dan gampang parkir di gedung.' },
+  { id: 'semarang', foto: 'semarang', nama: 'Semarang', km: 460, jam: '6 jam', mobil: 'innova', isi: 'Kursi baris kedua lega untuk perjalanan tol yang panjang.' },
   { id: 'borobudur', foto: 'borobudur', nama: 'Borobudur', km: 530, jam: '8 jam', mobil: 'hiace', isi: 'Pas untuk rombongan wisata. Satu mobil, semua ikut.' },
 ];
 
