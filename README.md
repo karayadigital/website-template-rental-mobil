@@ -27,6 +27,6 @@ Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di 
 
 ### Alur booking
 
-Permintaan baru (belum mengunci unit) > Menunggu DP (unit ditahan sampai batas `dpJam`) > DP diterima (booking jadi) > Sedang disewa > Selesai. Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
+Customer mengisi nama dan nomor WhatsApp di website > Permintaan baru (belum mengunci unit) > DP diterima (booking jadi) > Sedang disewa > Selesai. Admin bisa menahan unit selama `dpJam` sambil menunggu DP (Menunggu DP). Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
 
 Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di `simpanan.js`. Server nanti harus memeriksa aturan yang sama, karena pemeriksaan di peramban bisa dilewati.

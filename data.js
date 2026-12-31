@@ -151,6 +151,6 @@ const BOOKING_CONTOH = [
   { mobil: 'xpander', mulai: 1, hari: 2, nama: 'Servis berkala', status: 'servis' },
   { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', telp: '', status: 'jadi' },
   { mobil: 'xpander', mulai: 4, hari: 2, nama: 'Ibu Sari', telp: '', status: 'tunggu' },
-  { mobil: 'innova', mulai: 2, hari: 3, nama: '', kode: 'R-4821', status: 'masuk' },
-  { mobil: 'brio', mulai: 1, hari: 1, nama: '', kode: 'R-1937', status: 'masuk' },
+  { mobil: 'innova', mulai: 2, hari: 3, nama: 'Pak Andre', kode: 'R-4821', status: 'masuk' },
+  { mobil: 'brio', mulai: 1, hari: 1, nama: 'Ibu Lia', kode: 'R-1937', status: 'masuk' },
 ];

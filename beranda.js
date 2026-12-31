@@ -120,29 +120,58 @@
     if (habis) $('penuh').textContent = T('Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.');
     $('kirim').classList.toggle('mati', habis);
     $('kirim').textContent = T(habis ? 'Penuh di tanggal ini' : 'Sewa sekarang');
-    const tgl = tambah => { const d = new Date(s.mulai + 'T00:00'); d.setDate(d.getDate() + tambah); return d.toLocaleDateString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-    $('kirim').href = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) }), ...(pakaiBooking() ? [T('DP setelah dikonfirmasi admin: {n}', { n: rp(dp) }), T('Kode booking: {n}', { n: kodeUntuk(m) })] : []), '', T('Apakah mobilnya tersedia?')].join('\n'));
+    tautan(m, trans, sopir, total, dp);
     if (habis) $('kirim').removeAttribute('href');
   }
-  // Permintaan dicatat ke panel saat customer membuka WhatsApp. Unit belum terkunci sampai admin memproses DP.
+
+  // ---------- permintaan booking ----------
+  const nomorBenar = x => { const n = String(x || '').replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628'); return /^62\d{8,13}$/.test(n) ? n : ''; };
+  // Tanpa sistem booking, tombolnya langsung ke WhatsApp. Dengan sistem booking, customer mengisi nama dan nomor dulu.
+  function tautan(m, trans, sopir, total, dp) {
+    const tgl = tambah => { const d = new Date(s.mulai + 'T00:00'); d.setDate(d.getDate() + tambah); return d.toLocaleDateString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+    const isi = [T('Mobil: {n}', { n: `${m.merek} ${m.nama} (${trans})` }), T('Mulai: {n}', { n: tgl(0) }), T('Kembali: {n}', { n: `${tgl(s.hari)} (${J(s.hari, 'hari')})` }), T(sopir ? 'Pengemudi: dengan sopir' : 'Pengemudi: lepas kunci'), T('Estimasi: {n}', { n: rp(total) })];
+    const bersama = pakaiBooking(), nama = (s.nama || '').trim();
+    const pesan = wa([T('Halo {nama}, saya mau sewa mobil:', RENTAL), '', ...(bersama ? [T('Kode booking: {n}', { n: kodeUntuk(m) }), T('Nama: {n}', { n: nama })] : []), ...isi, ...(bersama ? [T('DP: {n}', { n: rp(dp) })] : []), '', T(bersama ? 'Mohon info cara bayar DP-nya.' : 'Apakah mobilnya tersedia?')].join('\n'));
+    $('kirim').href = bersama ? '#pesan' : pesan;
+    $('kirim').target = bersama ? '' : '_blank';
+    $('pLanjut').href = pesan;
+    $('pRingkas').innerHTML = [...isi, T('DP: {n}', { n: rp(dp) })].map(x => { const i = x.indexOf(': '); return `<div><dt>${aman(x.slice(0, i))}</dt><dd>${aman(x.slice(i + 2))}</dd></div>`; }).join('');
+  }
   const segarkan = () => { const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); RENTAL.booking = d.rental?.booking; } return d; };
+  const galat = (id, teks) => { $(id).textContent = teks; $(id).hidden = !teks; };
+  const tahap = selesai => { $('pIsi').hidden = selesai; $('pSelesai').hidden = !selesai; };
   $('kirim').addEventListener('click', e => {
-    const m = aktif(), d = segarkan(); // baca lagi, admin bisa saja baru mengubah jadwal
-    if (!pakaiBooking() || !m) return;
-    if (penuh(m, s)) { e.preventDefault(); return tampil(); }
+    const m = aktif(); segarkan(); // baca lagi, admin bisa saja baru mengubah jadwal
+    if (!pakaiBooking()) return tampil();
+    e.preventDefault(); tampil();
+    if (!m || penuh(m, s)) return;
+    $('pNama').value = s.nama || ''; $('pTelp').value = s.telp || '';
+    for (const id of ['gNama', 'gTelp', 'gPesan']) galat(id, '');
+    tahap(false); $('pesan').showModal();
+  });
+  for (const [id, k] of [['pNama', 'nama'], ['pTelp', 'telp']]) $(id).addEventListener('input', e => { s[k] = e.target.value; tampil(); simpan(); });
+  $('pesan').addEventListener('click', e => { if (e.target === $('pesan') || e.target.closest('[data-tutup]')) $('pesan').close(); });
+  $('formPesan').addEventListener('submit', e => { e.preventDefault(); $('pLanjut').click(); });
+  // Permintaan dicatat ke panel dulu, lalu tautan ini membuka WhatsApp. Unit belum terkunci sampai DP dicatat admin.
+  $('pLanjut').addEventListener('click', e => {
+    const m = aktif(), nama = (s.nama || '').trim(), telp = nomorBenar(s.telp);
+    galat('gNama', nama ? '' : T('Isi nama kamu.')); galat('gTelp', telp ? '' : T('Nomornya belum benar. Contoh: 0812 3456 7890.')); galat('gPesan', '');
+    if (!nama || !telp) { e.preventDefault(); return $(nama ? 'pTelp' : 'pNama').focus(); }
+    const d = segarkan();
+    if (pakaiBooking() && penuh(m, s)) { e.preventDefault(); tampil(); return galat('gPesan', T('Mobil ini baru saja penuh di tanggal itu. Tutup, lalu pilih tanggal atau mobil lain.')); }
     if (BOOKING.some(b => b.kode === calon)) calon = kodeBaru();
     const lama = permintaanku(m), kode = lama?.kode || calon;
-    const isi = { mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0 };
+    const isi = { mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0, nama, telp };
+    isi.dp = hitungDp(totalSewa(isi));
     const catat = t => ({ w: new Date().toISOString(), t });
     if (lama) { if (Object.keys(isi).some(k => lama[k] !== isi[k])) { Object.assign(lama, isi); lama.riwayat.push(catat('Customer mengubah permintaan di website')); } }
-    else {
-      BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, nama: '', telp: '', status: 'masuk', dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
-      milik.push(kode);
-      try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {}
-    }
-    Simpanan.tulis({ ...(d || Simpanan.isi()), booking: BOOKING });
+    else BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, status: 'masuk', dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
+    if (!Simpanan.tulis({ ...(d || Simpanan.isi()), booking: BOOKING })) { e.preventDefault(); if (!lama) BOOKING.pop(); return galat('gPesan', T('Permintaannya gagal tersimpan. Coba lagi.')); }
+    if (!lama) { milik.push(kode); try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {} }
     tampil(); // tautan yang dibuka memakai kode yang sama
+    $('pKode').textContent = kode; $('pUlang').href = $('pLanjut').href;
     calon = kodeBaru();
+    setTimeout(() => { tahap(true); $('pUlang').focus(); }); // setelah tautannya terbuka
   });
   addEventListener('storage', e => { if (e.key === Simpanan.kunci) { segarkan(); tampil(); } });
   const ubahSewa = () => { tampil(); simpan(); };

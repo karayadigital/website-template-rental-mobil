@@ -393,3 +393,19 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
 .hero .kredit{bottom:3px;right:var(--tepi)}
 #mozaik li{position:relative}
 #mozaik .kredit{top:10px;bottom:auto;left:12px;text-align:right}
+
+/* ---- permintaan booking ---- */
+#pesan{width:min(480px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px);overflow-y:auto}
+#pesan[open]{display:block}
+#formPesan{position:relative;padding:26px 26px 24px}
+#formPesan h2{padding-right:52px;font-size:24px;line-height:1.2}
+#pIsi,#pSelesai{display:grid;gap:14px}
+#pRingkas{display:grid;gap:5px;margin:0;padding:14px 16px;border-radius:12px;background:var(--abu);font-size:15px}
+#pRingkas div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px}#pRingkas dt{color:var(--redup)}#pRingkas dd::first-letter{text-transform:uppercase}#pRingkas dd{margin:0;font-weight:600}
+#formPesan label{font-size:15px;font-weight:500}
+#formPesan input{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:1px solid #a9b4c0;border-radius:10px;background:var(--putih);font:inherit;font-size:16px;font-weight:400}
+#formPesan .galat{margin-top:-8px;color:#a5281b;font-size:15px}
+#formPesan .utama{width:100%;text-align:center}#formPesan small{color:var(--redup);font-size:14px}
+#pesan .tutup{right:16px;top:16px;background:var(--abu)}
+#pSelesai p{padding-right:40px}
+@media(max-height:560px){#pRingkas{grid-template-columns:1fr 1fr}#pRingkas div{grid-template-columns:auto 1fr}}
