@@ -12,6 +12,8 @@ const IKON = {
   transmisi: 'M6 5v14M12 5v14M18 5v7H6',
   bbm: 'M5 20V5a1 1 0 011-1h7a1 1 0 011 1v15M4 20h11M8 8h3M14 11h2a2 2 0 012 2v3a1.500 1.500 0 003 0V9l-3-3',
   koper: 'M5 8h14v11H5zM9 8V5h6v3M9 12v3M15 12v3',
+  helm: 'M4 15a8 8 0 0116 0v3H9l-2-3zM11 15h9M13 8v7',
+  muatan: 'M4 9l8-4 8 4v7l-8 4-8-4zM4 9l8 4 8-4M12 13v7',
   mesin: 'M4 10v6M4 13h3M7 9h4V6h4M9 6h4M11 9h5l2 3h2v5h-2l-2 2H9l-2-3z',
   tenaga: 'M13 3L6 13h5l-1 8 8-11h-5z',
 };
@@ -26,7 +28,14 @@ const latar = (k, kecil, segera) => {
 const kredit = k => { const c = SUASANA[k]?.kredit; return c ? `<p class="kredit"><a href="${aman(c.sumber)}" target="_blank" rel="noopener">${aman(c.teks)}</a>, <a href="${aman(c.urlLisensi)}" target="_blank" rel="noopener">${aman(c.lisensi)}</a>, ${T('diedit')}</p>` : ''; };
 const fotoKatalog = (m, segera) => m.fotoKatalog ? `<img src="${aman(m.fotoKatalog)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false" loading="${segera ? 'eager' : 'lazy'}" decoding="async">` : gambar(m, segera);
 const lambang = () => RENTAL.logo ? `<img src="${aman(RENTAL.logo)}" alt="${aman(RENTAL.nama)}">` : `${RENTAL.tanda ? `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${aman(RENTAL.tanda)}"/></svg>` : ''}<span>${aman(RENTAL.nama)}</span>`;
-const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}"><span class="bingkai">${fotoKatalog(m)}</span><b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
+// Spesifikasi utama berbeda untuk tiap jenis kendaraan. Yang kosong tidak ditampilkan.
+const spekUtama = m => {
+  const j = jenisnya(m), kursi = ['kursi', J(m.kursi, 'kursi')], trans = ['transmisi', m.transmisi.map(x => T(x)).join(T(' atau '))], bbm = ['bbm', m.bbm];
+  return (j === 'motor' ? [['mesin', m.mesin && `${angka(m.mesin)} cc`], trans, bbm, ['helm', m.helm && T('{n} helm', { n: m.helm })]]
+    : j === 'truk' ? [['muatan', m.muatan && `${angka(m.muatan)} kg`], trans, bbm, kursi]
+    : [kursi, trans, bbm, ['koper', m.koper && J(m.koper, 'koper')]]).filter(x => x[1]);
+};
+const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}"><span class="bingkai">${fotoKatalog(m)}</span><b>${aman(m.merek + ' ' + m.nama)}</b>${spekUtama(m).slice(0, 2).map(x => `<span>${aman(x[1])}</span>`).join('')}<span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
   // Warna dari data.js. Tulisan di atasnya gelap atau putih, mana yang lebih terbaca.
@@ -87,11 +96,11 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
   const kotak = $('detailMobil');
   let asal = null;
   const isi = m => {
-    const [p, l, t] = m.ukuran || [], harga = m.harga + (m.wajibSopir ? RENTAL.sopirPerHari : 0), i = MOBIL.indexOf(m);
-    const baris = [['mesin', T('Mesin'), m.mesin && `${angka(m.mesin)} cc`], ['tenaga', T('Tenaga'), m.tenaga && `${m.tenaga} PS`], ['transmisi', T('Transmisi'), m.transmisi.map(x => T(x)).join(T(' atau '))], ['bbm', T('Bahan bakar'), m.bbm], ['bbm', T('Tangki'), m.tangki && T('{n} liter', { n: m.tangki })], ['koper', T('Koper besar'), m.koper]].filter(b => b[2]), kursi = barisKursi(m);
+    const [p, l, t] = m.ukuran || [], harga = m.harga + (m.wajibSopir ? RENTAL.sopirPerHari : 0), i = MOBIL.indexOf(m), denah = jenisnya(m) !== 'motor' && m.kursi <= 20;
+    const baris = [['mesin', T('Mesin'), m.mesin && `${angka(m.mesin)} cc`], ['tenaga', T('Tenaga'), m.tenaga && `${m.tenaga} PS`], ['transmisi', T('Transmisi'), m.transmisi.map(x => T(x)).join(T(' atau '))], ['bbm', T('Bahan bakar'), m.bbm], ['bbm', T('Tangki'), m.tangki && T('{n} liter', { n: m.tangki })], ...(denah || jenisnya(m) === 'motor' ? [] : [['kursi', T('Kursi'), m.kursi]]), ...(jenisnya(m) === 'motor' ? [['helm', T('Helm'), m.helm]] : jenisnya(m) === 'truk' ? [['muatan', T('Muatan maksimal'), m.muatan && `${angka(m.muatan)} kg`]] : [['koper', T('Koper besar'), m.koper]])].filter(b => b[2]), kursi = barisKursi(m), siluet = p && (m.gambar || jenisnya(m) === 'mobil');
     return `<div class="dKiri"><div class="dFoto"><div class="dGambar">${fotoKatalog(m, true)}</div>
         <div class="dNav"><button type="button" data-geser="${i - 1}" aria-label="${T('Mobil sebelumnya')}"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${i + 1} / ${MOBIL.length}</span><button type="button" data-geser="${i + 1}" aria-label="${T('Mobil berikutnya')}"${i < MOBIL.length - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <div class="dBawah"><div class="dDua"><figure><div class="kabin" role="img" aria-label="${T('Susunan kursi, {n} dari depan', { n: kursi.join(', ') })}">${kursi.map((n, r) => `<div>${Array.from({ length: n }, (_, k) => `<i${!r && k === n - 1 ? ' class="setir"' : ''} style="--i:${r * 3 + k}"></i>`).join('')}</div>`).join('')}</div><figcaption>${T('{n} kursi termasuk sopir', { n: kursi.reduce((a, b) => a + b) })}</figcaption></figure>${p ? `<figure><div class="ukur"><div>${gambarMobil(m)}</div><span class="tinggi">${angka(t)}</span><span class="panjang">${angka(p)}</span></div><figcaption>${T('Panjang dan tinggi dalam mm, lebar {n}', { n: angka(l) })}</figcaption></figure>` : ''}</div></div></div>
+      ${denah || siluet ? `<div class="dBawah"><div class="dDua">${denah ? `<figure><div class="kabin" role="img" aria-label="${T('Susunan kursi, {n} dari depan', { n: kursi.join(', ') })}">${kursi.map((n, r) => `<div>${Array.from({ length: n }, (_, k) => `<i${!r && k === n - 1 ? ' class="setir"' : ''} style="--i:${r * 3 + k}"></i>`).join('')}</div>`).join('')}</div><figcaption>${T('{n} kursi termasuk sopir', { n: kursi.reduce((a, b) => a + b) })}</figcaption></figure>` : ''}${siluet ? `<figure><div class="ukur"><div>${gambarMobil(m)}</div><span class="tinggi">${angka(t)}</span><span class="panjang">${angka(p)}</span></div><figcaption>${T('Panjang dan tinggi dalam mm, lebar {n}', { n: angka(l) })}</figcaption></figure>` : ''}</div></div>` : ''}</div>
       <div class="dIsi"><button type="button" class="tutup" aria-label="${T('Tutup')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <h2 id="dNama">${aman(m.merek + ' ' + m.nama)}</h2><p class="harga"><b>${rp(m.harga)}</b> ${T('per hari')}</p><p class="dCocok">${aman(m.cocok || '')}</p>
         <dl>${baris.map(([k, a, b]) => `<div>${ikon(k)}<dt>${a}</dt><dd>${aman(b)}</dd></div>`).join('')}</dl>
@@ -119,7 +128,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
     if (b?.dataset.atur) {
       kotak.close();
       if (window.pilihMobil) return pilihMobil(b.dataset.atur);
-      try { sessionStorage.setItem('sewa2', JSON.stringify({ ...JSON.parse(sessionStorage.getItem('sewa2') || '{}'), mobil: b.dataset.atur, kursi: '', trans: '', budget: '' })); } catch {}
+      try { sessionStorage.setItem('sewa2', JSON.stringify({ ...JSON.parse(sessionStorage.getItem('sewa2') || '{}'), mobil: b.dataset.atur, jenis: '', kursi: '', trans: '', budget: '' })); } catch {}
       location.href = 'index.html';
     }
   });

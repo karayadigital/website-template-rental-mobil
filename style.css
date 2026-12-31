@@ -408,3 +408,4 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
 #pesan .tutup{right:16px;top:16px;background:var(--abu)}
 #pSelesai p{padding-right:40px}
 @media(max-height:560px){#pRingkas{grid-template-columns:1fr 1fr}#pRingkas div{grid-template-columns:auto 1fr}}
+@media(min-width:761px){#saring select{max-width:124px}.dKiri:has(>.dFoto:only-child){grid-template-rows:1fr}.dFoto:only-child{aspect-ratio:auto}.dFoto:only-child .dGambar img{height:100%;object-fit:cover}}

@@ -22,7 +22,7 @@ const RENTAL = {
   email: 'info@karsarental.com', // tujuan form di halaman Kontak
   sopirPerHari: 150000,
   dpPersen: 30, // DP dari total sewa, dalam persen
-  dpJam: 3, // batas waktu konfirmasi DP. Setelah lewat, permintaan batal otomatis.
+  batasJam: 1, // batas waktu konfirmasi DP. Setelah lewat, permintaan dari website batal otomatis.
   bank: '', norek: '', atasNama: '', // tujuan transfer DP, ikut tertulis di pesan WhatsApp ke customer
   alamat: 'Jl. H. Basir No.71, RT.1/RW.5, Pd. Kacang Bar., Kec. Pd. Aren, Kota Tangerang Selatan, Banten 15226',
   titik: '-6.2464719,106.6832894', // koordinat dari Google Maps
@@ -121,6 +121,7 @@ const TANYA = [
 // baris: jumlah kursi per baris dari depan, termasuk kursi sopir.
 // foto: latar transparan, untuk hero. fotoKatalog: berlatar, untuk katalog dan detail.
 //       Keduanya dibuat otomatis oleh panel dari satu foto biasa. Kalau kosong, dipakai gambar ilustrasi.
+// jenis: mobil (bawaan), motor, bus, truk, atau lain. motor memakai helm, truk memakai muatan (kg), yang lain memakai koper.
 const MOBIL = [
   { id: 'brio', merek: 'Honda', nama: 'Brio', gambar: 'brio', cat: '#d3202f', kursi: 5, koper: 1, transmisi: ['Matic'], bbm: 'Bensin', harga: 300000,
     mesin: 1199, tenaga: 90, tangki: 35, ukuran: [3800, 1680, 1485], baris: [2, 3], cocok: 'Dalam kota, parkir sempit, berdua sampai berempat.',
@@ -150,7 +151,7 @@ const BOOKING_CONTOH = [
   { mobil: 'fortuner', mulai: 0, hari: 4, nama: 'Acara kantor', telp: '', status: 'jalan' },
   { mobil: 'xpander', mulai: 1, hari: 2, nama: 'Servis berkala', status: 'servis' },
   { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', telp: '', status: 'jadi' },
-  { mobil: 'xpander', mulai: 4, hari: 2, nama: 'Ibu Sari', telp: '', status: 'tunggu' },
+  { mobil: 'xpander', mulai: 4, hari: 2, nama: 'Ibu Sari', telp: '', status: 'masuk' },
   { mobil: 'innova', mulai: 2, hari: 3, nama: 'Pak Andre', kode: 'R-4821', status: 'masuk' },
   { mobil: 'brio', mulai: 1, hari: 1, nama: 'Ibu Lia', kode: 'R-1937', status: 'masuk' },
 ];

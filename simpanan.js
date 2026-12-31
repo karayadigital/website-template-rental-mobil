@@ -1,6 +1,15 @@
 // Penyimpanan data panel dan hitungan mobil yang kosong. Dipakai website dan panel.
 // Versi contoh menyimpan di peramban ini saja. Nanti diganti server, tanpa mengubah halaman lain.
 const BOOKING = [];
+// Jenis kendaraan yang bisa disewakan. kata dan en dipakai di tulisan website kalau armadanya hanya satu jenis.
+const JENIS = {
+  mobil: { nama: 'Mobil', kata: 'mobil', en: ['car', 'cars'] },
+  motor: { nama: 'Motor', kata: 'motor', en: ['motorbike', 'motorbikes'], tanpaSopir: true },
+  bus: { nama: 'Bus', kata: 'bus', en: ['bus', 'buses'] },
+  truk: { nama: 'Pickup dan truk', kata: 'truk', en: ['truck', 'trucks'] },
+  lain: { nama: 'Lainnya', kata: 'kendaraan', en: ['vehicle', 'vehicles'] },
+};
+const jenisnya = m => JENIS[m?.jenis] ? m.jenis : 'mobil';
 const Tanggal = {
   iso: d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'),
   tambah: (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return Tanggal.iso(d); },
@@ -15,6 +24,8 @@ const Simpanan = {
     for (const [wadah, isi] of [[MOBIL, d.mobil], [PELANGGAN, d.pelanggan], [BOOKING, d.booking]]) if (Array.isArray(isi)) wadah.splice(0, wadah.length, ...isi);
     MOBIL.forEach(rapikanMobil); BOOKING.forEach(rapikan); rapikanUnit(); batalLewat();
     if (RENTAL.rekening) { RENTAL.norek ||= RENTAL.rekening; delete RENTAL.rekening; }
+    delete RENTAL.dpJam;
+    if (/sebelum batas itu/.test(RENTAL.pesanDp)) RENTAL.pesanDp = '';
   },
   baca() { try { return JSON.parse(localStorage.getItem(this.kunci)); } catch { return null; } },
   // false kalau penyimpanan penuh atau diblokir peramban.
@@ -22,18 +33,18 @@ const Simpanan = {
   contohLagi() { try { localStorage.removeItem(this.kunci); } catch {} },
 };
 
-// Alur booking: masuk (permintaan) > tunggu (menunggu DP) > jadi (DP diterima) > jalan (mobil keluar) > selesai.
+// Alur booking: masuk (permintaan) > jadi (DP diterima, belum diserahkan) > jalan (disewa) > selesai.
 // Bisa berhenti di tolak atau batal. servis: unit tidak bisa disewa. Aturan pindah status ada di aturan.js.
-// Yang mengunci unit: tunggu selama batas DP belum lewat, jadi, jalan, dan servis.
-// Permintaan dan booking yang DP-nya tidak dikonfirmasi sampai batas waktu dibatalkan otomatis, jadi giliran berikutnya naik.
-const batasBaru = (dari = Date.now()) => dari + (RENTAL.dpJam || 3) * 36e5;
-const batalLewat = () => BOOKING.filter(b => ['masuk', 'tunggu'].includes(b.status) && b.batas <= Date.now()).map(b => {
+// Permintaan dari website yang DP-nya tidak dikonfirmasi sampai batas waktu dibatalkan otomatis, jadi giliran berikutnya naik.
+// Yang dicatat admin sendiri (sumber: 'admin') tidak punya batas waktu.
+const batasBaru = () => Date.now() + (RENTAL.batasJam || 1) * 36e5;
+const batalLewat = () => BOOKING.filter(b => b.status === 'masuk' && b.batas <= Date.now()).map(b => {
   Object.assign(b, { status: 'batal', otomatis: true });
   b.riwayat.push({ w: new Date(b.batas).toISOString(), t: 'Dibatalkan otomatis, DP tidak dikonfirmasi sampai batas waktu' });
   return b;
 });
-const dpLewat = b => b.status === 'tunggu' && !(b.batas > Date.now());
-const mengunci = b => ['jadi', 'jalan', 'servis'].includes(b.status) || (b.status === 'tunggu' && !dpLewat(b));
+// Yang mengunci unit: jadi, jalan, dan servis.
+const mengunci = b => ['jadi', 'jalan', 'servis'].includes(b.status);
 const kembali = b => Tanggal.tambah(b.mulai, b.hari);
 // Mobil yang telat kembali tetap terhitung keluar sampai benar-benar diterima lagi.
 const akhirKunci = b => ['jalan', 'servis'].includes(b.status) && kembali(b) < Tanggal.hariIni() ? Tanggal.tambah(Tanggal.hariIni(), 1) : kembali(b);
@@ -44,7 +55,8 @@ const sisaUnit = (m, mulai, hari, kecuali) => unitKosong(m, mulai, hari, kecuali
 const cariUnit = b => MOBIL.find(m => m.id === b.mobil)?.units.find(u => u.id === b.unit);
 const namaUnit = (m, u) => u ? u.plat || `Unit ${m.units.indexOf(u) + 1}` : '';
 // Harga disalin ke booking saat dibuat, jadi perubahan harga mobil tidak mengubah booking yang sudah ada.
-const totalSewa = b => ((b.harga || 0) + (b.sopir ? b.tarifSopir || 0 : 0)) * b.hari + (b.tambahan || 0);
+// potongan: hasil nego untuk seluruh sewa. Harga dan tarif sopir hasil nego langsung mengganti angkanya di booking itu.
+const totalSewa = b => ((b.harga || 0) + (b.sopir ? b.tarifSopir || 0 : 0)) * b.hari - (b.potongan || 0) + (b.tambahan || 0);
 const hitungDp = total => Math.min(total, Math.ceil(total * (RENTAL.dpPersen || 30) / 1e5) * 1000);
 const kodeBaru = () => { let k; do k = 'R-' + (1000 + Math.floor(Math.random() * 9000)); while (BOOKING.some(b => b.kode === k)); return k; };
 // Data lama hanya menyimpan jumlah unit. Diubah jadi daftar unit yang platnya bisa diisi.
@@ -53,7 +65,8 @@ const rapikanUnit = () => { for (const b of BOOKING) { if (b.unit || ['masuk', '
 // Melengkapi booking dari data contoh dan dari versi panel sebelumnya.
 const rapikan = (b, i) => {
   b.dibuat ||= b.riwayat?.[0]?.w || new Date(Date.now() - (20 - i) * 9e5).toISOString();
-  if (b.status === 'masuk') b.batas ||= batasBaru();
+  if (b.status === 'tunggu') { b.status = 'masuk'; delete b.unit; }
+  if (b.status === 'masuk' && b.sumber !== 'admin') b.batas ||= batasBaru();
   if (b.riwayat) return b;
   const m = MOBIL.find(x => x.id === b.mobil), k = Tanggal.hariIni();
   if (b.status === 'jadi' && b.mulai <= k && !b.tetap) b.status = kembali(b) < k ? 'selesai' : 'jalan';
@@ -62,7 +75,6 @@ const rapikan = (b, i) => {
   if (b.status !== 'masuk') b.dp = hitungDp(totalSewa(b));
   if (b.status === 'jadi') b.dibayar = b.dp;
   if (['jalan', 'selesai'].includes(b.status)) b.dibayar = totalSewa(b);
-  if (b.status === 'tunggu') b.batas = Date.now() + 2 * 36e5;
   return b;
 };
 const pakaiBooking = () => RENTAL.booking !== false;

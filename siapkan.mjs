@@ -8,12 +8,14 @@ const { RENTAL: r, MOBIL: m } = new Function(baca('data.js') + ';return { RENTAL
 const aman = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const rp = n => 'Rp' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
+const JENIS = { mobil: 'mobil', motor: 'motor', bus: 'bus', truk: 'truk' }, ada = [...new Set(m.map(x => JENIS[x.jenis || 'mobil'] || 'kendaraan'))];
+const jenis = !ada.length ? 'mobil' : ada.length > 1 ? `${ada.slice(0, -1).join(', ')} dan ${ada.at(-1)}` : ada[0];
 const nama = [...new Set(m.map(x => x.nama))].slice(0, 4).join(', ');
 const mulai = rp(Math.min(...m.map(x => x.harga)));
-const isi0 = m.length ? `Sewa mobil di ${r.kota} mulai ${mulai} per hari. Pilih ${nama}, atur tanggal, lalu pesan lewat WhatsApp.` : r.tentang;
-const isi1 = m.length ? `Daftar ${m.length} mobil ${r.nama} dengan harga, jumlah kursi, dan spesifikasi lengkap. Mulai ${mulai} per hari.` : `Daftar mobil ${r.nama}.`;
+const isi0 = m.length ? `Sewa ${jenis} di ${r.kota} mulai ${mulai} per hari. Pilih ${nama}, atur tanggal, lalu pesan lewat WhatsApp.` : r.tentang;
+const isi1 = m.length ? `Daftar ${m.length} ${ada.length > 1 ? 'kendaraan' : jenis} ${r.nama} dengan harga, jumlah kursi, dan spesifikasi lengkap. Mulai ${mulai} per hari.` : `Daftar mobil ${r.nama}.`;
 const HALAMAN = {
-  'index.html': [`${r.nama}, rental mobil ${r.kota}`, isi0],
+  'index.html': [`${r.nama}, rental ${jenis} ${r.kota}`, isi0],
   'armada.html': [`Armada ${r.nama}`, isi1],
   'layanan.html': [`Layanan ${r.nama}`, `Sewa lepas kunci, dengan sopir, antar jemput bandara, bulanan, dan rombongan di ${r.kota}.`],
   'kontak.html': [`Kontak ${r.nama}`, `Alamat, peta, dan formulir email ${r.nama} di ${r.kota}.`],

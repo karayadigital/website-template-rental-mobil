@@ -7,7 +7,8 @@ const INGGRIS = {
   'Buka di Google Maps': 'Open in Google Maps', 'Buka menu': 'Open menu', 'Menu': 'Menu', 'Buka 24 jam': 'Open 24 hours',
   'Mobilnya siap. Tinggal tentukan tanggalnya.': 'The car is ready. Just pick your dates.', 'Pilih mobil sekarang': 'Choose a car now',
   // hero
-  'Sewa mobil di {kota}, tinggal geser dan pilih': 'Rent a car in {kota}, just swipe and choose',
+  'Sewa {jenis} di {kota}, tinggal geser dan pilih': 'Rent a {jenis} in {kota}, just swipe and choose',
+  'Jenis': 'Type', 'Jenis kendaraan': 'Vehicle type', 'Mobil': 'Car', 'Motor': 'Motorbike', 'Bus': 'Bus', 'Pickup dan truk': 'Pickup and truck', '{n} helm': '{n} helmets', 'Helm': 'Helmets', 'Muatan maksimal': 'Maximum load',
   'Pilih mobil': 'Choose a car', 'Saring mobil': 'Filter cars', 'Jumlah kursi': 'Number of seats', 'Budget per hari': 'Budget per day',
   'Kursi': 'Seats', 'Transmisi': 'Transmission', 'Harga': 'Price', 'Sampai {n}': 'Up to {n}', '{n} kursi': '{n} seats', '{n} koper': '{n} bags', '1 koper': '1 bag',
   '{n} hari': '{n} days', '1 hari': '1 day', 'per hari': 'per day', ' atau ': ' or ', 'Matic': 'Automatic', 'Manual': 'Manual', 'Bensin': 'Petrol', 'Diesel': 'Diesel',
@@ -25,7 +26,7 @@ const INGGRIS = {
   // beranda
   'Layanan kami': 'Our services', 'Lihat semua layanan': 'See all services',
   'DP {n}': 'Deposit {n}', 'DP: {n}': 'Deposit: {n}', 'Nama: {n}': 'Name: {n}', 'Mohon info cara bayar DP-nya.': 'Please tell me how to pay the deposit.',
-  'Kirim permintaan booking': 'Send a booking request', 'Nomor WhatsApp': 'WhatsApp number', 'Kirim dan buka WhatsApp': 'Send and open WhatsApp', 'Setelah permintaan terkirim, kamu punya {n} jam untuk konfirmasi DP. Admin mengecek ketersediaan mobilnya dulu.': 'After sending the request, you have {n} hours to confirm your deposit. Our admin checks availability first.',
+  'Kirim permintaan booking': 'Send a booking request', 'Nomor WhatsApp': 'WhatsApp number', 'Kirim dan buka WhatsApp': 'Send and open WhatsApp', 'Setelah permintaan terkirim, kamu punya {n} untuk konfirmasi DP. Admin mengecek ketersediaan mobilnya dulu.': 'After sending the request, you have {n} to confirm your deposit. Our admin checks availability first.',
   'Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.': 'Confirm your deposit by {n}. After that, the booking is cancelled automatically.',
   'Permintaan terkirim': 'Request sent', 'Kode booking kamu': 'Your booking code is', '. Kirim pesannya di WhatsApp, lalu admin memberi tahu cara bayar DP.': '. Send the message on WhatsApp and our admin will tell you how to pay the deposit.', 'Buka WhatsApp lagi': 'Open WhatsApp again',
   'Isi nama kamu.': 'Enter your name.', 'Nomornya belum benar. Contoh: 0812 3456 7890.': 'That number does not look right. Example: 0812 3456 7890.', 'Mobil ini baru saja penuh di tanggal itu. Tutup, lalu pilih tanggal atau mobil lain.': 'This car was just taken on those dates. Close this and pick other dates or another car.', 'Permintaannya gagal tersimpan. Coba lagi.': 'We could not save your request. Please try again.',
@@ -34,7 +35,7 @@ const INGGRIS = {
   'Panel admin': 'Admin panel', 'Penuh {n}': 'Full {n}', 'Penuh di tanggal ini': 'Full on these dates', 'Penuh di tanggal ini. Coba tanggal lain atau geser ke mobil lain.': 'Full on these dates. Try other dates or another car.', 'Kode booking: {n}': 'Booking code: {n}', 'Katalog mobil sedang disiapkan.': 'The car catalogue is being prepared.',
   'Pelanggan': 'Customers', 'Pelanggan kami': 'Our customers', 'logo contoh': 'sample logos', 'Armada pilihan': 'Featured cars', 'Lihat semua armada': 'See all cars',
   'Pilih tujuan': 'Choose a destination', 'Tujuan': 'Destination', 'Mau jalan ke mana?': 'Where are you going?', 'dari {kota}': 'from {kota}', 'perkiraan di jalan': 'estimated drive', 'Lihat mobilnya': 'See this car',
-  'diedit': 'edited', '1 jam': '1 hour', '4 jam': '4 hours', '6 jam': '6 hours',
+  'diedit': 'edited', '1 jam': '1 hour', '{n} jam': '{n} hours', '4 jam': '4 hours', '6 jam': '6 hours',
   'Ringkas di jalan padat dan gampang parkir di gedung.': 'Compact in heavy traffic and easy to park.',
   'Pas untuk rombongan wisata. Satu mobil, semua ikut.': 'Right for a tour group. One vehicle, everyone on board.',
   'Bandara Soetta': 'Soetta Airport', '45 menit': '45 minutes', '2,5 jam': '2.5 hours', '3 jam': '3 hours', '8 jam': '8 hours',
@@ -83,8 +84,20 @@ const INGGRIS = {
 let inggris = false;
 try { inggris = localStorage.getItem('bahasa') === 'en'; } catch {}
 
+// Kalau armadanya bukan hanya mobil, kata 'mobil' di tulisan website ikut diganti: motor, bus, truk, atau kendaraan.
+const jenisAda = Object.keys(JENIS).filter(k => MOBIL.some(m => jenisnya(m) === k));
+const satuJenis = JENIS[jenisAda.length === 1 ? jenisAda[0] : jenisAda.length ? 'lain' : 'mobil'];
+// sebutan(true): 'mobil dan motor'. sebutan(): satu kata untuk semuanya.
+const sebutan = rinci => rinci && jenisAda.length > 1 ? jenisAda.map(k => inggris ? JENIS[k].en[0] : JENIS[k].kata).join(inggris ? ' or ' : ' dan ') : inggris ? satuJenis.en[0] : satuJenis.kata;
+const namaJenis = k => (inggris && INGGRIS[JENIS[k].nama]) || JENIS[k].nama;
+const besar = (asal, kata) => /^[A-Z]/.test(asal) ? kata[0].toUpperCase() + kata.slice(1) : kata;
+const ganti = s => satuJenis === JENIS.mobil ? s : s
+  .replace(/SIM A(?= yang)/g, jenisAda.join() === 'motor' ? 'SIM C' : 'SIM').replace(/car driving licence/g, 'driving licence')
+  .replace(/(?<!\{)\bmobil(nya)?\b/gi, (x, nya = '') => besar(x, satuJenis.kata) + nya)
+  .replace(/\b(cars?)\b/gi, x => besar(x, satuJenis.en[/s$/i.test(x) ? 1 : 0]));
+
 // T('{n} kursi', { n: 7 }) menghasilkan '7 kursi' atau '7 seats'.
-const T = (s, isi = {}) => ((inggris && INGGRIS[s]) || s).replace(/\{(\w+)\}/g, (_, k) => isi[k] ?? '');
+const T = (s, isi = {}) => ganti((inggris && INGGRIS[s]) || s).replace(/\{(\w+)\}/g, (_, k) => isi[k] ?? '');
 // Jumlah: bentuk tunggal bahasa Inggris berbeda, jadi '1 hari' punya terjemahan sendiri.
 const J = (n, kata) => n === 1 && inggris ? T('1 ' + kata) : T('{n} ' + kata, { n });
 
@@ -93,8 +106,14 @@ if (inggris) {
   // Isi data.js. Transmisi dilewati karena dipakai untuk menyaring, jadi diterjemahkan saat ditampilkan.
   const ubah = o => { for (const k in o) { if (k === 'transmisi' || k === 'kredit') continue; if (typeof o[k] === 'string') o[k] = INGGRIS[o[k]] || o[k]; else if (o[k] && typeof o[k] === 'object') ubah(o[k]); } };
   [RENTAL, TUJUAN, LAYANAN, TANYA, MOBIL].forEach(ubah);
+}
+if (satuJenis !== JENIS.mobil) {
+  const ubah = o => { for (const k in o) { if (['mobil', 'id', 'foto', 'foto2'].includes(k)) continue; if (typeof o[k] === 'string') o[k] = ganti(o[k]); else if (o[k] && typeof o[k] === 'object') ubah(o[k]); } };
+  [LAYANAN, TANYA].forEach(ubah);
+}
+if (inggris || satuJenis !== JENIS.mobil) {
   // Tulisan yang ada langsung di HTML.
   const jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (jalan.nextNode()) { const n = jalan.currentNode, t = n.data.trim(); if (INGGRIS[t]) n.data = n.data.replace(t, INGGRIS[t]); }
+  while (jalan.nextNode()) { const n = jalan.currentNode, t = n.data.trim(); if (t && n.parentNode.tagName !== 'SCRIPT') n.data = n.data.replace(t, () => T(t)); }
   for (const e of document.querySelectorAll('[aria-label]')) e.ariaLabel = T(e.ariaLabel);
 }

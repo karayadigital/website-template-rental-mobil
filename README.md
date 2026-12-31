@@ -27,10 +27,16 @@ Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di 
 
 ### Alur booking
 
-Customer mengisi nama dan nomor WhatsApp di website > Permintaan baru (belum mengunci unit, urut sesuai waktu masuk) > Belum diserahkan (DP diterima, unit terkunci) > Sudah diserahkan > Selesai. Admin bisa menahan unit selama `dpJam` sambil menunggu DP (Menunggu DP). Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
+Customer mengisi nama dan nomor WhatsApp di website > Permintaan baru (belum mengunci unit, urut sesuai waktu masuk) > Belum diserahkan (DP diterima, unit terkunci) > Disewa > Selesai. Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
 
 Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di `simpanan.js`. Server nanti harus memeriksa aturan yang sama, karena pemeriksaan di peramban bisa dilewati.
 
 Tiap mobil punya daftar `units` (plat, warna, catatan), dan tiap unit punya jadwal sendiri. Website tidak menutup mobil yang unitnya habis: permintaannya tetap masuk supaya admin bisa menawarkan mobil lain. Server nanti tidak boleh mengirim plat, catatan unit, dan data booking ke pengunjung website.
 
-Permintaan dan booking yang DP-nya tidak dikonfirmasi dalam `dpJam` jam dibatalkan otomatis (`batalLewat`). Admin bisa menambah waktu, atau mengaktifkan lagi kalau DP ternyata masuk terlambat. Di versi contoh ini terjadi saat website atau panel dibuka. Di server harus dijalankan terjadwal.
+Permintaan dari website yang DP-nya tidak dikonfirmasi dalam `batasJam` jam dibatalkan otomatis (`batalLewat`). Booking yang dicatat admin sendiri tidak. Admin bisa mengaktifkan lagi kalau DP ternyata masuk terlambat. Di versi contoh ini terjadi saat website atau panel dibuka. Di server harus dijalankan terjadwal.
+
+Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa mengubah harga katalog.
+
+### Jenis kendaraan
+
+`jenis` di tiap isi `MOBIL`: `mobil`, `motor`, `bus`, `truk`, atau `lain` (daftarnya `JENIS` di `simpanan.js`). Saringan jenis di website muncul kalau ada lebih dari satu jenis. Kata "mobil" di tulisan website otomatis menjadi "motor" atau "kendaraan" sesuai armadanya.

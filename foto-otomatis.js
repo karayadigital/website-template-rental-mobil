@@ -1,5 +1,5 @@
 // Edit foto otomatis di peramban, tanpa mengirim foto ke layanan lain.
-// Satu foto mobil biasa menjadi dua: tanpa latar untuk hero, dan berlatar seragam untuk katalog.
+// Satu foto kendaraan biasa menjadi dua: tanpa latar untuk hero, dan berlatar seragam untuk katalog.
 const FotoOtomatis = (() => {
   const kanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
   const lukis = c => c.getContext('2d', { willReadFrequently: true });
@@ -64,7 +64,7 @@ const FotoOtomatis = (() => {
     lukis(src).drawImage(img, 0, 0, w, h);
     kabar('Menyiapkan alat foto. Yang pertama agak lama.');
     const s = await nyalakan();
-    kabar('Mencari mobil di foto.'); await new Promise(r => setTimeout(r, 30));
+    kabar('Mencari kendaraan di foto.'); await new Promise(r => setTimeout(r, 30));
     const N = 320, kecil = kanvas(N, N); lukis(kecil).imageSmoothingQuality = 'high'; lukis(kecil).drawImage(src, 0, 0, N, N);
     const p = lukis(kecil).getImageData(0, 0, N, N).data, x = new Float32Array(3 * N * N), rata = [.485, .456, .406], sb = [.229, .224, .225];
     for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) x[c * N * N + i] = (p[i * 4 + c] / 255 - rata[c]) / sb[c];
@@ -76,9 +76,9 @@ const FotoOtomatis = (() => {
       b[y * w + X] = +(((m[o] * (1 - a) + m[o + 1] * a) * (1 - c) + (m[o + N] * (1 - a) + m[o + N + 1] * a) * c - lo) / (hi - lo) > .5);
     }
     let f = gumpalan(b, w, h, 1); const awal = kotak(f, w, h);
-    if (hi < .5 || awal.w * awal.h < w * h * .06) throw new Error('Mobilnya tidak ketemu. Pakai foto yang memperlihatkan satu mobil utuh dan terang.');
+    if (hi < .5 || awal.w * awal.h < w * h * .06) throw new Error('Kendaraannya tidak ketemu. Pakai foto yang memperlihatkan satu kendaraan utuh dan terang.');
     const u = awal.w / 1000;
-    // Buang tonjolan tipis sisa latar, lalu tutup lubang di dalam badan mobil.
+    // Buang tonjolan tipis sisa latar, lalu tutup lubang di dalam badan kendaraan.
     const d1 = jarak(f, w, h), inti = new Uint8Array(w * h).fill(1); for (let i = 0; i < f.length; i++) if (d1[i] > 6 * u) inti[i] = 0;
     const d2 = jarak(inti, w, h); for (let i = 0; i < f.length; i++) f[i] = +(d2[i] <= 6 * u);
     f = gumpalan(f, w, h, 1); const luar = gumpalan(f, w, h, 0, true); for (let i = 0; i < f.length; i++) f[i] = 1 - luar[i];
@@ -95,7 +95,7 @@ const FotoOtomatis = (() => {
 
   function hero(k, src) {
     const { w, h, tepi: d, bentuk: b, kotak: q } = k, u = q.w / 1000, data = lukis(src).getImageData(0, 0, w, h), P = data.data;
-    // Warna tepi diambil dari dalam badan mobil supaya sisa latar tidak ikut.
+    // Warna tepi diambil dari dalam badan kendaraan supaya sisa latar tidak ikut.
     const inti = new Float32Array(w * h); for (let i = 0; i < inti.length; i++) inti[i] = +(d[i] > 7 * u);
     const bobot = buram(inti, w, h, 4 * u), dalam = [0, 1, 2].map(c => { const a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = inti[i] * P[i * 4 + c]; return buram(a, w, h, 4 * u); });
     const pad = Math.ceil(60 * u), W = q.w + 2 * pad, H = q.h + 2 * pad, out = new ImageData(W, H), O = out.data;
@@ -129,7 +129,7 @@ const FotoOtomatis = (() => {
     const lapis = kanvas(W, H); lukis(lapis).imageSmoothingQuality = 'high'; lukis(lapis).drawImage(src, X, Y, w * z, h * z);
     const tajam = lukis(lapis).getImageData(0, 0, W, H).data; g.drawImage(lapis, 0, 0);
     const hasil = g.getImageData(0, 0, W, H), P = hasil.data, latar = [0, 1, 2].map(n => { const a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = P[i * 4 + n]; return buram(a, W, H, 5); });
-    let jml = 0, n = 0; const mobil = new Float32Array(W * H);
+    let jml = 0, n = 0; const kendaraan = new Float32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const sx = ((x - X) / z) | 0, sy = ((y - Y) / z) | 0, i = y * W + x; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; mobil[i] = jepit(d[sy * w + sx] / (4 * u)); if (mobil[i] > .9) { jml += tajam[i * 4] * .3 + tajam[i * 4 + 1] * .59 + tajam[i * 4 + 2] * .11; n++; } }
     const terang = jepit(118 / (jml / Math.max(1, n)), .92, 1.18);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

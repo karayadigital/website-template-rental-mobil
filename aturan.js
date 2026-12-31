@@ -9,53 +9,67 @@ const Aturan = (() => {
   const sisaBayar = b => totalSewa(b) - (b.dibayar || 0);
   const catat = (b, t) => b.riwayat.push({ w: new Date().toISOString(), t });
 
-  const STATUS = { masuk: 'Permintaan baru', tunggu: 'Menunggu DP', jadi: 'Belum diserahkan', jalan: 'Sudah diserahkan', selesai: 'Selesai', batal: 'Dibatalkan', tolak: 'Ditolak', servis: 'Servis' };
-  const aktif = b => ['masuk', 'tunggu', 'jadi', 'jalan', 'servis'].includes(b.status);
-  const namaStatus = b => b.otomatis ? 'Batal otomatis' : dpLewat(b) ? 'Batas DP lewat' : b.status === 'jalan' && kembali(b) < kini() ? 'Telat kembali' : ['masuk', 'tunggu', 'jadi'].includes(b.status) && b.mulai < kini() ? (b.status === 'jadi' ? 'Belum diambil' : 'Tanggal lewat') : STATUS[b.status];
+  const STATUS = { masuk: 'Permintaan baru', jadi: 'Belum diserahkan', jalan: 'Disewa', selesai: 'Selesai', batal: 'Dibatalkan', tolak: 'Ditolak', servis: 'Servis' };
+  const aktif = b => ['masuk', 'jadi', 'jalan', 'servis'].includes(b.status);
+  const namaStatus = b => b.otomatis ? 'Batal otomatis' : b.status === 'jalan' && kembali(b) < kini() ? 'Telat kembali' : ['masuk', 'jadi'].includes(b.status) && b.mulai < kini() ? (b.status === 'jadi' ? 'Belum diambil' : 'Tanggal lewat') : STATUS[b.status];
 
   const cekTanggal = (mulai, hari) => !/^\d{4}-\d\d-\d\d$/.test(mulai || '') ? 'Isi tanggal mulai.' : !Number.isInteger(hari) || hari < 1 || hari > 90 ? 'Lama sewa harus 1 sampai 90 hari.' : mulai < kini() ? 'Tanggal mulainya sudah lewat. Ubah tanggalnya dulu.' : mulai > Tanggal.tambah(kini(), 365) ? 'Tanggal mulai paling jauh satu tahun dari sekarang.' : '';
-  const cekMuat = (id, mulai, hari, kecuali) => { const m = cari(id); return !m ? 'Mobil ini sudah tidak ada di katalog. Pilih mobil lain.' : sisaUnit(m, mulai, hari, kecuali) <= 0 ? `Tidak ada unit ${m.merek} ${m.nama} yang kosong penuh di tanggal itu. Pilih tanggal atau mobil lain.` : ''; };
+  const cekMuat = (id, mulai, hari, kecuali) => { const m = cari(id); return !m ? 'Kendaraan ini sudah tidak ada di katalog. Pilih kendaraan lain.' : sisaUnit(m, mulai, hari, kecuali) <= 0 ? `Tidak ada unit ${m.merek} ${m.nama} yang kosong penuh di tanggal itu. Pilih tanggal atau kendaraan lain.` : ''; };
   const cekJadwal = (id, mulai, hari, kecuali) => cekTanggal(mulai, hari) || cekMuat(id, mulai, hari, kecuali);
   const cekOrang = d => !d.nama ? 'Isi nama penyewa.' : !/^62\d{8,13}$/.test(nomor(d.telp)) ? 'Nomor WhatsApp penyewa belum benar.' : '';
+  const cekSopir = (m, sopir) => m.wajibSopir && !sopir ? 'Kendaraan ini hanya disewakan dengan sopir.' : JENIS[jenisnya(m)].tanpaSopir && sopir ? 'Kendaraan ini tidak disewakan dengan sopir.' : '';
+  const cekHarga = d => !bulat(d.harga) || d.harga < 1 ? 'Isi harga per hari dengan angka.' : !bulat(d.tarifSopir) ? 'Isi tarif sopir dengan angka, atau 0.' : '';
   const cekDp = (dp, total) => !bulat(dp) || dp < 1 ? 'DP harus diisi.' : dp > total ? `DP tidak boleh lebih dari total ${uang(total)}.` : '';
   const cekBayar = (n, batas) => !bulat(n) ? 'Isi jumlah bayar dengan angka.' : n > Math.max(0, batas) ? `Pembayaran melebihi sisa ${uang(Math.max(0, batas))}.` : '';
-  // Unit yang sedang benar-benar di luar, supaya mobil yang belum balik tidak diserahkan dua kali.
+  // Unit yang sedang benar-benar di luar, supaya kendaraan yang belum balik tidak diserahkan dua kali.
   const diLuar = (id, unit) => BOOKING.some(b => b.mobil === id && b.unit === unit && (b.status === 'jalan' || (b.status === 'servis' && b.mulai <= kini())));
   const pilihUnit = (b, mau = b.unit) => { const k = unitKosong(cari(b.mobil), b.mulai, b.hari, b.id); return (k.find(u => u.id === mau) || k[0]).id; };
   const cekPilihan = (idMobil, unit, mulai, hari, kecuali) => unitKosong(cari(idMobil), mulai, hari, kecuali).some(u => u.id === unit) ? '' : 'Unit itu sudah terpakai di tanggal ini. Pilih unit lain.';
   const plat = b => namaUnit(cari(b.mobil), cariUnit(b));
   const dpNya = b => b.dp || hitungDp(totalSewa(b));
-  const tahan = b => { b.batas = batasBaru(); };
-
   const AKSI = {
-    mintaDp: { dari: ['masuk', 'tunggu'],
-      cek: (b, d) => cekOrang(d) || cekJadwal(b.mobil, b.mulai, b.hari, b.id) || cekDp(d.dp, totalSewa(b)),
-      jalan(b, d) { const lagi = b.status === 'tunggu'; Object.assign(b, { nama: d.nama, telp: nomor(d.telp), dp: d.dp, status: 'tunggu', unit: pilihUnit(b) }); tahan(b); catat(b, `${lagi ? 'Batas DP diperpanjang' : 'Mobil ditahan, menunggu DP'} ${uang(d.dp)}`); } },
-    terimaDp: { dari: ['masuk', 'tunggu'],
-      cek: (b, d) => cekOrang({ nama: d.nama ?? b.nama, telp: d.telp ?? b.telp }) || cekJadwal(b.mobil, b.mulai, b.hari, b.id) || cekBayar(d.jumlah, totalSewa(b)) || (d.jumlah < dpNya(b) ? `DP kurang dari yang diminta, ${uang(dpNya(b))}.` : !d.sudahCek ? 'Cek dulu uangnya sudah masuk, lalu centang.' : ''),
-      jalan(b, d) { b.dp = dpNya(b); if (d.nama) b.nama = d.nama; if (d.telp) b.telp = nomor(d.telp); b.dibayar = d.jumlah; b.unit = pilihUnit(b); b.status = 'jadi'; delete b.batas; catat(b, `DP ${uang(d.jumlah)} diterima lewat ${d.cara}. Booking diterima`); } },
-    tambahWaktu: { dari: ['masuk', 'tunggu'], cek: () => '', jalan(b) { tahan(b); catat(b, `Batas konfirmasi DP diperpanjang ${RENTAL.dpJam || 3} jam`); } },
+    // Harga, tarif sopir, dan potongan hasil nego hanya berlaku untuk booking ini. Harga di katalog tidak berubah.
+    nego: { dari: ['masuk', 'jadi', 'jalan'],
+      cek(b, d) {
+        if (cekHarga(d)) return cekHarga(d);
+        if (!bulat(d.potongan)) return 'Isi potongan dengan angka, atau 0.';
+        const total = totalSewa({ ...b, ...d });
+        if (total < 1) return 'Potongannya melebihi total sewa.';
+        if (total < b.dibayar) return `Total baru ${uang(total)} lebih kecil dari yang sudah dibayar, ${uang(b.dibayar)}.`;
+        if (b.status === 'masuk' && d.dp !== undefined && cekDp(d.dp, total)) return cekDp(d.dp, total);
+        return b.harga === d.harga && b.tarifSopir === d.tarifSopir && (b.potongan || 0) === d.potongan && (b.status !== 'masuk' || (d.dp ?? hitungDp(total)) === dpNya(b)) ? 'Belum ada yang diubah.' : '';
+      },
+      jalan(b, d) {
+        const lama = totalSewa(b), dp = dpNya(b);
+        if (!b.nego) b.nego = { harga: b.harga, tarifSopir: b.tarifSopir };
+        Object.assign(b, { harga: d.harga, tarifSopir: d.tarifSopir, potongan: d.potongan });
+        if (b.status === 'masuk') b.dp = d.dp ?? hitungDp(totalSewa(b));
+        catat(b, `Nego disepakati, total ${uang(lama)} jadi ${uang(totalSewa(b))}${b.status === 'masuk' && b.dp !== dp ? `, DP ${uang(b.dp)}` : ''}${d.alasan ? `: ${d.alasan}` : ''}`);
+      } },
+    terimaDp: { dari: ['masuk'],
+      cek: (b, d) => cekOrang({ nama: d.nama ?? b.nama, telp: d.telp ?? b.telp }) || cekJadwal(b.mobil, b.mulai, b.hari, b.id) || (d.unit ? cekPilihan(b.mobil, d.unit, b.mulai, b.hari, b.id) : '') || cekBayar(d.jumlah, totalSewa(b)) || (d.jumlah < dpNya(b) ? `DP kurang dari yang diminta, ${uang(dpNya(b))}.` : !d.sudahCek ? 'Cek dulu uangnya sudah masuk, lalu centang.' : ''),
+      jalan(b, d) { b.dp = dpNya(b); if (d.nama) b.nama = d.nama; if (d.telp) b.telp = nomor(d.telp); b.dibayar = d.jumlah; b.unit = pilihUnit(b, d.unit); b.status = 'jadi'; delete b.batas; catat(b, `DP ${uang(d.jumlah)} diterima lewat ${d.cara}. Booking diterima`); } },
     // Untuk DP yang ternyata masuk setelah batas waktu. Kembali jadi permintaan, jadi ketersediaannya dicek lagi.
-    aktifkan: { dari: ['batal'], cek: b => !b.otomatis ? 'Hanya booking yang batal otomatis yang bisa diaktifkan lagi.' : '', jalan(b) { delete b.otomatis; delete b.unit; b.status = 'masuk'; tahan(b); catat(b, 'Diaktifkan lagi oleh admin'); } },
+    aktifkan: { dari: ['batal'], cek: b => !b.otomatis ? 'Hanya booking yang batal otomatis yang bisa diaktifkan lagi.' : '', jalan(b) { delete b.otomatis; delete b.unit; b.status = 'masuk'; b.batas = batasBaru(); catat(b, 'Diaktifkan lagi oleh admin'); } },
     tolak: { dari: ['masuk'], cek: (b, d) => d.alasan ? '' : 'Isi alasannya.', jalan(b, d) { b.status = 'tolak'; catat(b, `Permintaan ditolak: ${d.alasan}`); } },
-    batal: { dari: ['tunggu', 'jadi'],
+    batal: { dari: ['jadi'],
       cek: (b, d) => !d.alasan ? 'Isi alasannya.' : b.dibayar > 0 && !['hangus', 'dikembalikan'].includes(d.uangnya) ? 'Pilih uang yang sudah dibayar mau diapakan.' : '',
       jalan(b, d) { if (b.dibayar > 0) b.uangBatal = d.uangnya; b.status = 'batal'; delete b.batas; catat(b, `Dibatalkan: ${d.alasan}${b.uangBatal ? `. ${uang(b.dibayar)} ${b.uangBatal}` : ''}`); } },
-    ubah: { dari: ['masuk', 'tunggu', 'jadi'],
-      cek: (b, d) => cekJadwal(d.mobil, d.mulai, d.hari, b.id) || (['mobil', 'mulai', 'hari', 'sopir'].every(k => b[k] === d[k]) ? 'Belum ada yang diubah.' : cari(d.mobil).wajibSopir && !d.sopir ? 'Mobil ini hanya disewakan dengan sopir.' : !d.alasan && b.status === 'jadi' ? 'Isi alasan perubahan, karena DP sudah diterima.' : ''),
+    ubah: { dari: ['masuk', 'jadi'],
+      cek: (b, d) => cekJadwal(d.mobil, d.mulai, d.hari, b.id) || (['mobil', 'mulai', 'hari', 'sopir'].every(k => b[k] === d[k]) ? 'Belum ada yang diubah.' : cekSopir(cari(d.mobil), d.sopir) ? cekSopir(cari(d.mobil), d.sopir) : !d.alasan && b.status === 'jadi' ? 'Isi alasan perubahan, karena DP sudah diterima.' : ''),
       jalan(b, d) {
         const lama = `${b.mobilNama}, ${tgl(b.mulai)}, ${b.hari} hari`, m = cari(d.mobil);
-        if (b.mobil !== m.id) Object.assign(b, { mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, harga: m.harga });
+        if (b.mobil !== m.id) Object.assign(b, { mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0, potongan: 0, nego: undefined });
         Object.assign(b, { mulai: d.mulai, hari: d.hari, sopir: d.sopir });
         if (b.status !== 'masuk') b.unit = pilihUnit(b);
         if (b.status !== 'jadi') b.dp = hitungDp(totalSewa(b));
         catat(b, `Diubah dari ${lama} ke ${b.mobilNama}, ${tgl(b.mulai)}, ${b.hari} hari${d.alasan ? `: ${d.alasan}` : ''}`);
       } },
-    gantiUnit: { dari: ['tunggu', 'jadi', 'servis'],
-      cek: (b, d) => !cari(b.mobil) ? 'Mobil ini sudah tidak ada di katalog.' : d.unit === b.unit ? 'Unitnya masih sama.' : cekPilihan(b.mobil, d.unit, b.mulai, b.hari, b.id),
+    gantiUnit: { dari: ['jadi', 'servis'],
+      cek: (b, d) => !cari(b.mobil) ? 'Kendaraan ini sudah tidak ada di katalog.' : d.unit === b.unit ? 'Unitnya masih sama.' : cekPilihan(b.mobil, d.unit, b.mulai, b.hari, b.id),
       jalan(b, d) { const lama = plat(b); b.unit = d.unit; catat(b, `Unit diganti dari ${lama} ke ${plat(b)}`); } },
     serah: { dari: ['jadi'],
-      cek: (b, d) => b.mulai > kini() ? `Mobil baru bisa diserahkan tanggal ${tgl(b.mulai)}. Kalau dimajukan, ubah tanggalnya dulu.` : kembali(b) <= kini() ? 'Masa sewanya sudah lewat. Ubah tanggal atau batalkan booking ini.' : !cari(b.mobil) ? 'Mobil ini sudah tidak ada di katalog.' : cekPilihan(b.mobil, d.unit, b.mulai, b.hari, b.id) || (diLuar(b.mobil, d.unit) ? 'Unit itu belum ada di tempat. Terima dulu mobilnya, atau pilih unit lain.' : !b.sopir && !d.dokumen.length ? 'Pilih dokumen yang diberikan customer. Untuk lepas kunci minimal satu.' : '') || cekBayar(d.jumlah, sisaBayar(b)) || (!d.sudahCek ? 'Centang dulu pengecekannya.' : ''),
+      cek: (b, d) => b.mulai > kini() ? `Kendaraan baru bisa diserahkan tanggal ${tgl(b.mulai)}. Kalau dimajukan, ubah tanggalnya dulu.` : kembali(b) <= kini() ? 'Masa sewanya sudah lewat. Ubah tanggal atau batalkan booking ini.' : !cari(b.mobil) ? 'Kendaraan ini sudah tidak ada di katalog.' : cekPilihan(b.mobil, d.unit, b.mulai, b.hari, b.id) || (diLuar(b.mobil, d.unit) ? 'Unit itu belum ada di tempat. Terima dulu kendaraannya, atau pilih unit lain.' : !b.sopir && !d.dokumen.length ? 'Pilih dokumen yang diberikan customer. Untuk lepas kunci minimal satu.' : '') || cekBayar(d.jumlah, sisaBayar(b)) || (!d.sudahCek ? 'Centang dulu pengecekannya.' : ''),
       jalan(b, d) { Object.assign(b, { unit: d.unit, dokumen: d.dokumen, kondisiKeluar: d.kondisi, kmKeluar: d.km, status: 'jalan', diserahkan: new Date().toISOString() }); b.dibayar += d.jumlah; catat(b, `Unit ${plat(b)} diserahkan${d.dokumen.length ? `, dokumen: ${d.dokumen.join(', ')}` : ''}${d.jumlah ? `, dibayar ${uang(d.jumlah)}` : ''}`); } },
     panjang: { dari: ['jalan'],
       cek(b, d) {
@@ -72,18 +86,19 @@ const Aturan = (() => {
     servisBatal: { dari: ['servis'], cek: b => b.mulai <= kini() ? 'Servisnya sudah jalan. Pakai Servis selesai.' : '', jalan(b) { b.status = 'batal'; b.servis = true; catat(b, 'Servis dibatalkan'); } },
   };
 
-  // Booking yang dicatat admin (telepon atau datang langsung) tetap lewat tahap DP.
+  // Booking yang dicatat admin (telepon atau datang langsung) tetap harus diterima dengan DP, tapi tidak batal otomatis.
   function buat(d) {
     const servis = d.jenis === 'servis', m = cari(d.mobil);
     const salah = servis ? (d.nama ? '' : 'Isi keterangan servisnya.') : cekOrang(d);
     if (salah) return salah;
     const jadwal = cekJadwal(d.mobil, d.mulai, d.hari); if (jadwal) return jadwal;
-    if (!servis && m.wajibSopir && !d.sopir) return 'Mobil ini hanya disewakan dengan sopir.';
+    if (!servis && cekSopir(m, d.sopir)) return cekSopir(m, d.sopir);
+    const harga = d.harga ?? m.harga, tarifSopir = d.tarifSopir ?? (RENTAL.sopirPerHari || 0), nego = harga !== m.harga || tarifSopir !== (RENTAL.sopirPerHari || 0);
+    if (!servis && cekHarga({ harga, tarifSopir })) return cekHarga({ harga, tarifSopir });
     const pilihan = d.unit && cekPilihan(d.mobil, d.unit, d.mulai, d.hari); if (pilihan) return pilihan;
-    const kode = kodeBaru(), b = { id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, harga: servis ? 0 : m.harga, tarifSopir: RENTAL.sopirPerHari || 0, sopir: !servis && !!d.sopir, mulai: d.mulai, hari: d.hari, nama: d.nama, telp: servis ? '' : nomor(d.telp), status: servis ? 'servis' : 'tunggu', dibuat: new Date().toISOString(), dibayar: 0, riwayat: [] };
-    b.unit = pilihUnit(b, d.unit);
-    if (!servis) { b.dp = hitungDp(totalSewa(b)); tahan(b); }
-    catat(b, servis ? 'Servis dicatat admin' : `Dicatat admin, menunggu DP ${uang(b.dp)}`);
+    const kode = kodeBaru(), b = { id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, harga: servis ? 0 : harga, tarifSopir, ...(nego && !servis && { nego: { harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0 } }), sumber: 'admin', sopir: !servis && !!d.sopir, mulai: d.mulai, hari: d.hari, nama: d.nama, telp: servis ? '' : nomor(d.telp), status: servis ? 'servis' : 'masuk', dibuat: new Date().toISOString(), dibayar: 0, riwayat: [] };
+    if (servis) b.unit = pilihUnit(b, d.unit); else b.dp = hitungDp(totalSewa(b));
+    catat(b, servis ? 'Servis dicatat admin' : `Dicatat admin, DP ${uang(b.dp)} belum diterima`);
     BOOKING.push(b); d.id = b.id; return '';
   }
   function jalankan(id, aksi, d = {}) {
@@ -98,14 +113,14 @@ const Aturan = (() => {
   // ---------- mobil ----------
   const aktifMobil = id => BOOKING.filter(b => b.mobil === id && aktif(b));
   const cekUnits = (id, units) => {
-    if (!units.length) return 'Mobil harus punya minimal satu unit.';
+    if (!units.length) return 'Kendaraan harus punya minimal satu unit.';
     const rapi = p => p.replace(/\s/g, '').toUpperCase(), semua = [...MOBIL.filter(m => m.id !== id).flatMap(m => m.units), ...units].map(u => rapi(u.plat)).filter(Boolean);
     const dobel = units.find(u => u.plat && semua.filter(p => p === rapi(u.plat)).length > 1);
     if (dobel) return `Plat ${dobel.plat} dipakai dua kali.`;
     const m = cari(id), hilang = m?.units.find(u => !units.some(x => x.id === u.id) && BOOKING.some(b => b.mobil === id && b.unit === u.id && aktif(b)));
     return hilang ? `Unit ${namaUnit(m, hilang)} masih punya booking atau servis yang aktif. Ganti unitnya atau selesaikan dulu.` : '';
   };
-  const cekHapus = id => { const n = aktifMobil(id).length; return n ? `Masih ada ${n} booking atau servis yang aktif untuk mobil ini. Selesaikan atau batalkan dulu. Kalau cuma mau berhenti menerima booking baru, pakai Sembunyikan.` : ''; };
+  const cekHapus = id => { const n = aktifMobil(id).length; return n ? `Masih ada ${n} booking atau servis yang aktif untuk kendaraan ini. Selesaikan atau batalkan dulu. Kalau cuma mau berhenti menerima booking baru, pakai Sembunyikan.` : ''; };
 
   return { dpNya, STATUS, aktif, diLuar, namaStatus, sisaBayar, nomor, buat, jalankan, aktifMobil, plat, cekUnits, cekHapus, cekJadwal, bisa: (b, aksi) => AKSI[aksi].dari.includes(b.status) && (aksi !== 'aktifkan' || !!b.otomatis) };
 })();
