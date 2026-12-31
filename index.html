@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-halaman="index.html">
-<div class="hero" id="beranda">
+<div class="hero berfoto" id="beranda" data-latar="beranda">
   <div id="kepala"></div>
 
   <main class="katalog" aria-label="Pilih mobil">
@@ -60,21 +60,23 @@
 
 <section class="pelanggan" aria-label="Pelanggan"><h2>Pelanggan kami <small>logo contoh</small></h2><div id="logo"></div></section>
 
-<section id="armada"><div class="kepalaBagian"><h2>Armada pilihan</h2><a class="lihat" href="armada.html">Lihat semua armada<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><ul class="kisi" id="kisi"></ul></section>
+<section id="layananKami"><div class="kepalaBagian"><h2>Layanan kami</h2><a class="lihat" href="layanan.html">Lihat semua layanan<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><ul id="mozaik"></ul></section>
 
-<section id="perjalanan" aria-label="Pilih tujuan">
+<section id="armada" class="abu"><div class="kepalaBagian"><h2>Armada pilihan</h2><a class="lihat" href="armada.html">Lihat semua armada<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><ul class="kisi" id="kisi"></ul></section>
+
+<section id="perjalanan" class="berfoto" aria-label="Pilih tujuan">
+  <div id="fotoTujuan"></div>
   <div class="rencana"><h2>Mau jalan ke mana?</h2><div class="pilih" id="tujuan" role="radiogroup" aria-label="Tujuan"></div>
     <div class="jarak" aria-live="polite"><p><b id="km"></b><span id="asal"></span></p><p><b id="jamJalan"></b>perkiraan di jalan</p><p class="saran"><b id="saran"></b><span id="alasan"></span></p></div>
     <button type="button" class="utama" id="lihatSaran">Lihat mobilnya</button></div>
-  <div class="fotoSaran" id="fotoSaran"></div>
 </section>
 
-<section id="cara"><h2>Cara sewa</h2>
+<section id="cara"><div class="fotoCara berfoto" data-latar="kunci"></div><div><h2>Cara sewa</h2>
   <ol>
     <li><h3>Pilih mobil dan tanggal</h3><p>Geser katalog, lalu atur tanggal, lama sewa, dan pengemudi. Estimasi harganya langsung terlihat.</p></li>
     <li><h3>Kirim lewat WhatsApp</h3><p>Pesannya sudah terisi otomatis. Admin membalas dengan ketersediaan mobil dan cara pembayaran.</p></li>
     <li><h3>Terima mobilnya</h3><p>Ambil di kantor atau minta diantar. Cek kondisi mobil bersama petugas sebelum berangkat.</p></li>
-  </ol>
+  </ol></div>
 </section>
 
 <section id="tanya" class="garis"><div class="dua"><h2>Yang sering ditanyakan</h2><div id="daftarTanya"></div></div></section>

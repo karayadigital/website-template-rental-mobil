@@ -6,9 +6,10 @@ const RENTAL = {
   perusahaan: 'PT Karsa Raya Digital',
   kota: 'Tangerang Selatan',
   // Warna tulisan di atas kedua warna ini menyesuaikan sendiri.
-  warna: '#e8e4dd', // bidang besar di belakang mobil
-  tombol: '#6d6459', // tombol utama
-  aksen: '#26272a', // garis tipis, ikon, dan detail kecil
+  warna: '#edf0f4', // bidang terang di belakang mobil
+  tombol: '#1f4068', // tombol utama
+  aksen: '#1f4068', // ikon dan detail kecil
+  bayang: '#0e1f33', // lapisan gelap di atas foto, pilih warna tua
   url: '', // alamat website, contoh 'https://karsarental.com'. Perlu untuk gambar pratinjau link.
   // Nomor WhatsApp. Kalau kosong, pengirim memilih sendiri kontaknya.
   wa: '087776999370',
@@ -20,6 +21,11 @@ const RENTAL = {
   instagram: '', // tanpa @
   jam: 'Buka 24 jam',
   tentang: 'Sewa mobil harian dan bulanan untuk keluarga, perjalanan kantor, dan rombongan.',
+};
+
+// Foto suasana. Dipakai lewat namanya: di sini, di foto: pada TUJUAN dan LAYANAN, dan di data-latar pada HTML.
+// fokus: bagian foto yang harus tetap terlihat waktu terpotong, dari kiri dan dari atas.
+const SUASANA = {
 };
 
 // Armada yang tampil di beranda, tiga id mobil.
@@ -44,27 +50,27 @@ const PELANGGAN = [
 
 // Perkiraan jarak dan waktu dari Tangerang Selatan lewat jalan darat.
 const TUJUAN = [
-  { id: 'bandara', nama: 'Bandara Soetta', km: 25, jam: '45 menit', mobil: 'avanza', isi: 'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.' },
-  { id: 'puncak', nama: 'Puncak', km: 85, jam: '2,5 jam', mobil: 'fortuner', isi: 'Banyak tanjakan. Mesin diesel 2.400 cc lebih santai saat mobil penuh.' },
-  { id: 'anyer', nama: 'Anyer', km: 115, jam: '2,5 jam', mobil: 'hiace', isi: 'Pas untuk rombongan ke pantai. Satu mobil, semua ikut.' },
-  { id: 'bandung', nama: 'Bandung', km: 165, jam: '3 jam', mobil: 'innova', isi: 'Kursi baris kedua lega untuk perjalanan tol yang panjang.' },
-  { id: 'yogya', nama: 'Yogyakarta', km: 560, jam: '8 jam', mobil: 'xpander', isi: 'Kabin tujuh kursi dan irit untuk perjalanan sehari penuh.' },
+  { id: 'bandara', foto: 'bandara', nama: 'Bandara Soetta', km: 25, jam: '45 menit', mobil: 'avanza', isi: 'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.' },
+  { id: 'puncak', foto: 'puncak', nama: 'Puncak', km: 85, jam: '2,5 jam', mobil: 'fortuner', isi: 'Banyak tanjakan. Mesin diesel 2.400 cc lebih santai saat mobil penuh.' },
+  { id: 'anyer', foto: 'pantai', nama: 'Anyer', km: 115, jam: '2,5 jam', mobil: 'hiace', isi: 'Pas untuk rombongan ke pantai. Satu mobil, semua ikut.' },
+  { id: 'bandung', foto: 'tol', nama: 'Bandung', km: 165, jam: '3 jam', mobil: 'innova', isi: 'Kursi baris kedua lega untuk perjalanan tol yang panjang.' },
+  { id: 'yogya', foto: 'yogya', nama: 'Yogyakarta', km: 560, jam: '8 jam', mobil: 'xpander', isi: 'Kabin tujuh kursi dan irit untuk perjalanan sehari penuh.' },
 ];
 
 const LAYANAN = [
-  { id: 'lepas-kunci', judul: 'Lepas kunci', mobil: 'brio', isi: 'Kamu yang pegang setir.',
+  { id: 'lepas-kunci', foto: 'setir', judul: 'Lepas kunci', mobil: 'brio', isi: 'Kamu yang pegang setir.',
     jelas: 'Mobil diserahkan ke kamu dan dipakai sesuai lama sewa. Cocok kalau jadwalnya berubah-ubah atau kamu lebih nyaman menyetir sendiri.',
     dapat: ['Mobil dicek bersama sebelum jalan', 'Ambil di kantor atau minta diantar', 'Perpanjang lewat WhatsApp'], siapkan: ['KTP asli', 'SIM A yang masih berlaku', 'Jaminan sesuai kesepakatan'] },
-  { id: 'dengan-sopir', judul: 'Dengan sopir', mobil: 'fortuner', isi: 'Duduk di belakang, sampai tujuan.',
+  { id: 'dengan-sopir', foto: 'sopir', judul: 'Dengan sopir', mobil: 'fortuner', isi: 'Duduk di belakang, sampai tujuan.',
     jelas: 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai. Kamu bisa istirahat atau tetap kerja di jalan.',
     dapat: ['Sopir dan mobil dalam satu harga', 'Jemput di rumah, kantor, atau hotel', 'Rute boleh lebih dari satu tujuan'], siapkan: ['Alamat dan jam jemput', 'Daftar tujuan', 'Jumlah penumpang dan barang'] },
-  { id: 'bandara', judul: 'Antar jemput bandara', mobil: 'innova', isi: 'Mendarat, langsung ada yang jemput.',
+  { id: 'bandara', foto: 'bandara', judul: 'Antar jemput bandara', mobil: 'innova', isi: 'Mendarat, langsung ada yang jemput.',
     jelas: 'Kirim nomor penerbangan saat memesan supaya jam jemput bisa disesuaikan dengan jadwal pesawat kamu.',
     dapat: ['Jemput di area kedatangan', 'Mobil dipilih sesuai jumlah koper', 'Bisa sekali jalan atau pulang pergi'], siapkan: ['Nomor penerbangan', 'Nama penumpang', 'Alamat tujuan'] },
-  { id: 'bulanan', judul: 'Sewa bulanan', mobil: 'avanza', isi: 'Satu mobil, satu tagihan, sebulan penuh.',
+  { id: 'bulanan', foto: 'kantor', judul: 'Sewa bulanan', mobil: 'avanza', isi: 'Satu mobil, satu tagihan, sebulan penuh.',
     jelas: 'Untuk operasional kantor, proyek, atau kebutuhan pribadi yang panjang tanpa harus membeli mobil.',
     dapat: ['Harga dibicarakan sesuai durasi', 'Jadwal servis diatur bersama', 'Bisa lebih dari satu mobil'], siapkan: ['Data perusahaan atau KTP', 'Lama sewa', 'Jenis dan jumlah mobil'] },
-  { id: 'rombongan', judul: 'Rombongan dan wisata', mobil: 'hiace', isi: 'Lima belas orang, satu mobil.',
+  { id: 'rombongan', foto: 'rombongan', judul: 'Rombongan dan wisata', mobil: 'hiace', isi: 'Lima belas orang, satu mobil.',
     jelas: 'Untuk liburan keluarga besar, acara kantor, dan kunjungan. Tidak perlu konvoi atau saling tunggu di jalan.',
     dapat: ['Sampai 15 penumpang', 'Selalu dengan sopir', 'Rute wisata bisa disusun bersama'], siapkan: ['Jumlah peserta', 'Tanggal dan rute', 'Titik kumpul'] },
 ];

@@ -23,6 +23,7 @@ const INGGRIS = {
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day. Is it available?',
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari dengan sopir. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day with a driver. Is it available?',
   // beranda
+  'Layanan kami': 'Our services', 'Lihat semua layanan': 'See all services',
   'Pelanggan': 'Customers', 'Pelanggan kami': 'Our customers', 'logo contoh': 'sample logos', 'Armada pilihan': 'Featured cars', 'Lihat semua armada': 'See all cars',
   'Pilih tujuan': 'Choose a destination', 'Tujuan': 'Destination', 'Mau jalan ke mana?': 'Where are you going?', 'dari {kota}': 'from {kota}', 'perkiraan di jalan': 'estimated drive', 'Lihat mobilnya': 'See this car',
   'Bandara Soetta': 'Soetta Airport', '45 menit': '45 minutes', '2,5 jam': '2.5 hours', '3 jam': '3 hours', '8 jam': '8 hours',

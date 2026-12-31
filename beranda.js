@@ -116,6 +116,7 @@
   $('judul').textContent = T('Sewa mobil di {kota}, tinggal geser dan pilih', RENTAL);
   $('asal').textContent = T('dari {kota}', RENTAL);
   $('kisi').innerHTML = PILIHAN.map(id => kartuMobil(MOBIL.find(m => m.id === id))).join('');
+  $('mozaik').innerHTML = LAYANAN.map(l => `<li><a class="berfoto" href="layanan.html#${aman(l.id)}">${latar(l.foto)}<h3>${aman(l.judul)}</h3><p>${aman(l.isi)}</p></a></li>`).join('');
   $('daftarTanya').innerHTML = TANYA.map(q => `<details><summary>${aman(q.t)}</summary><p>${aman(q.j)}</p></details>`).join('');
 
   // Dipanggil dari detail mobil: pilih mobilnya di hero lalu naik ke atas.
@@ -135,13 +136,14 @@
   $('tujuan').innerHTML = TUJUAN.map((x, i) => `<label><input type="radio" name="tujuan" id="tujuan-${aman(x.id)}" value="${i}"${i ? '' : ' checked'}><span>${aman(x.nama)}</span></label>`).join('');
   function jalanKe(i) {
     const x = TUJUAN[i], m = MOBIL.find(m => m.id === x.mobil);
-    $('fotoSaran').innerHTML = hias('tujuan') + gambar(m);
+    [...$('fotoTujuan').children].forEach((f, k) => f.classList.toggle('tampil', k === i));
     $('km').textContent = x.km + ' km';
     $('jamJalan').textContent = x.jam;
     $('saran').textContent = `${m.merek} ${m.nama}`;
     $('alasan').textContent = x.isi;
-    $('lihatSaran').onclick = () => bukaDetail(m.id, $('fotoSaran'));
+    $('lihatSaran').onclick = () => bukaDetail(m.id);
   }
+  $('fotoTujuan').innerHTML = TUJUAN.map(x => latar(x.foto) || '<i></i>').join('');
   $('tujuan').addEventListener('change', e => jalanKe(+e.target.value));
   jalanKe(0);
 
