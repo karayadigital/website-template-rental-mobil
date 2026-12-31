@@ -6,7 +6,7 @@ const JENIS = {
   mobil: { nama: 'Mobil', kata: 'mobil', en: ['car', 'cars'] },
   motor: { nama: 'Motor', kata: 'motor', en: ['motorbike', 'motorbikes'], tanpaSopir: true },
   bus: { nama: 'Bus', kata: 'bus', en: ['bus', 'buses'] },
-  truk: { nama: 'Pickup dan truk', kata: 'truk', en: ['truck', 'trucks'] },
+  truk: { nama: 'Truk, pickup', kata: 'truk', en: ['truck', 'trucks'] },
   lain: { nama: 'Lainnya', kata: 'kendaraan', en: ['vehicle', 'vehicles'] },
 };
 const jenisnya = m => JENIS[m?.jenis] ? m.jenis : 'mobil';

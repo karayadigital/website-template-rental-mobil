@@ -130,10 +130,10 @@ const FotoOtomatis = (() => {
     const tajam = lukis(lapis).getImageData(0, 0, W, H).data; g.drawImage(lapis, 0, 0);
     const hasil = g.getImageData(0, 0, W, H), P = hasil.data, latar = [0, 1, 2].map(n => { const a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = P[i * 4 + n]; return buram(a, W, H, 5); });
     let jml = 0, n = 0; const kendaraan = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const sx = ((x - X) / z) | 0, sy = ((y - Y) / z) | 0, i = y * W + x; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; mobil[i] = jepit(d[sy * w + sx] / (4 * u)); if (mobil[i] > .9) { jml += tajam[i * 4] * .3 + tajam[i * 4 + 1] * .59 + tajam[i * 4 + 2] * .11; n++; } }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const sx = ((x - X) / z) | 0, sy = ((y - Y) / z) | 0, i = y * W + x; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; kendaraan[i] = jepit(d[sy * w + sx] / (4 * u)); if (kendaraan[i] > .9) { jml += tajam[i * 4] * .3 + tajam[i * 4 + 1] * .59 + tajam[i * 4 + 2] * .11; n++; } }
     const terang = jepit(118 / (jml / Math.max(1, n)), .92, 1.18);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x, a = mobil[i], L = latar[0][i] * .3 + latar[1][i] * .59 + latar[2][i] * .11, redup = .9 - .22 * jepit((y / H - .8) / .2) - .1 * jepit((.15 - y / H) / .15);
+      const i = y * W + x, a = kendaraan[i], L = latar[0][i] * .3 + latar[1][i] * .59 + latar[2][i] * .11, redup = .9 - .22 * jepit((y / H - .8) / .2) - .1 * jepit((.15 - y / H) / .15);
       for (let n = 0; n < 3; n++) { const v = (latar[n][i] * .62 + L * .38 * [.96, 1, 1.06][n]) * redup; P[i * 4 + n] = tajam[i * 4 + n] * terang * a + v * (1 - a); }
     }
     g.putImageData(hasil, 0, 0);

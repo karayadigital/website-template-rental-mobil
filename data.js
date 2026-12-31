@@ -141,6 +141,15 @@ const MOBIL = [
   { id: 'hiace', merek: 'Toyota', nama: 'Hiace', gambar: 'hiace', cat: '#fbfbfa', kursi: 15, koper: 6, transmisi: ['Manual'], bbm: 'Diesel', harga: 1200000, wajibSopir: true,
     mesin: 2982, tenaga: 136, tangki: 70, ukuran: [5380, 1880, 2285], baris: [3, 3, 3, 3, 4], cocok: 'Rombongan, wisata, dan acara kantor.',
     units: [{ id: 'u1', plat: 'B 0121 KRS', warna: 'Silver', catatan: '' }], unggulan: true, foto: 'foto/hiace.webp', fotoKatalog: 'foto/katalog/hiace.webp', kredit: { judul: '2017 Toyota HiAce (front)', oleh: 'Alex Neman', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2017_Toyota_HiAce_(front).jpg' } },
+  { id: 'beat', jenis: 'motor', merek: 'Honda', nama: 'BeAT', kursi: 2, helm: 2, transmisi: ['Matic'], bbm: 'Bensin', harga: 80000,
+    mesin: 110, cocok: 'Dalam kota, sendiri atau berdua.',
+    units: [{ id: 'u1', plat: 'B 0132 KRS', warna: 'Hitam', catatan: '' }, { id: 'u2', plat: 'B 0143 KRS', warna: 'Hitam', catatan: '' }, { id: 'u3', plat: 'B 0154 KRS', warna: 'Putih', catatan: '' }], foto: 'foto/beat.webp', fotoKatalog: 'foto/katalog/beat.webp', kredit: { judul: '2019 Honda BeAT eSP CBS 110 (20200623)', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2019_Honda_BeAT_eSP_CBS_110_(20200623).jpg' } },
+  { id: 'bus', jenis: 'bus', merek: 'Hino', nama: 'Bus Pariwisata', kursi: 45, koper: 30, transmisi: ['Manual'], bbm: 'Diesel', harga: 2500000, wajibSopir: true,
+    cocok: 'Wisata, ziarah, dan acara kantor.',
+    units: [{ id: 'u1', plat: 'B 0165 KRS', warna: 'Putih', catatan: '' }], foto: 'foto/bus.webp', fotoKatalog: 'foto/katalog/bus.webp', kredit: { judul: 'RG1JStarbus', oleh: 'Celica21gtfour', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:RG1JStarbus.jpg' } },
+  { id: 'carry', jenis: 'truk', merek: 'Suzuki', nama: 'Carry Pick Up', kursi: 2, muatan: 800, transmisi: ['Manual'], bbm: 'Bensin', harga: 350000,
+    mesin: 1462, cocok: 'Pindahan, antar barang, dan proyek.',
+    units: [{ id: 'u1', plat: 'B 0176 KRS', warna: 'Silver', catatan: '' }], foto: 'foto/carry.webp', fotoKatalog: 'foto/katalog/carry.webp', kredit: { judul: '2019 Suzuki Carry Flat Deck 1.5 DC61T (20190826) 01', oleh: 'オーバードライブ83', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/deed.id', sumber: 'https://commons.wikimedia.org/wiki/File:2019_Suzuki_Carry_Flat_Deck_1.5_DC61T_(20190826)_01.jpg' } },
 ];
 
 // Isi panel contoh. mulai dihitung dari hari ini: -1 berarti kemarin. Nama penyewa karangan.
@@ -151,6 +160,7 @@ const BOOKING_CONTOH = [
   { mobil: 'fortuner', mulai: 0, hari: 4, nama: 'Acara kantor', telp: '', status: 'jalan' },
   { mobil: 'xpander', mulai: 1, hari: 2, nama: 'Servis berkala', status: 'servis' },
   { mobil: 'hiace', mulai: 3, hari: 2, nama: 'Rombongan Bandung', telp: '', status: 'jadi' },
+  { mobil: 'beat', mulai: -1, hari: 4, nama: 'Mas Fajar', telp: '', status: 'jalan' },
   { mobil: 'xpander', mulai: 4, hari: 2, nama: 'Ibu Sari', telp: '', status: 'masuk' },
   { mobil: 'innova', mulai: 2, hari: 3, nama: 'Pak Andre', kode: 'R-4821', status: 'masuk' },
   { mobil: 'brio', mulai: 1, hari: 1, nama: 'Ibu Lia', kode: 'R-1937', status: 'masuk' },

@@ -8,7 +8,7 @@ const INGGRIS = {
   'Mobilnya siap. Tinggal tentukan tanggalnya.': 'The car is ready. Just pick your dates.', 'Pilih mobil sekarang': 'Choose a car now',
   // hero
   'Sewa {jenis} di {kota}, tinggal geser dan pilih': 'Rent a {jenis} in {kota}, just swipe and choose',
-  'Jenis': 'Type', 'Jenis kendaraan': 'Vehicle type', 'Mobil': 'Car', 'Motor': 'Motorbike', 'Bus': 'Bus', 'Pickup dan truk': 'Pickup and truck', '{n} helm': '{n} helmets', 'Helm': 'Helmets', 'Muatan maksimal': 'Maximum load',
+  'Jenis': 'Type', 'Jenis kendaraan': 'Vehicle type', 'Mobil': 'Car', 'Motor': 'Motorbike', 'Bus': 'Bus', 'Truk, pickup': 'Truck, pickup', '{n} helm': '{n} helmets', 'Helm': 'Helmets', 'Muatan maksimal': 'Maximum load',
   'Pilih mobil': 'Choose a car', 'Saring mobil': 'Filter cars', 'Jumlah kursi': 'Number of seats', 'Budget per hari': 'Budget per day',
   'Kursi': 'Seats', 'Transmisi': 'Transmission', 'Harga': 'Price', 'Sampai {n}': 'Up to {n}', '{n} kursi': '{n} seats', '{n} koper': '{n} bags', '1 koper': '1 bag',
   '{n} hari': '{n} days', '1 hari': '1 day', 'per hari': 'per day', ' atau ': ' or ', 'Matic': 'Automatic', 'Manual': 'Manual', 'Bensin': 'Petrol', 'Diesel': 'Diesel',
