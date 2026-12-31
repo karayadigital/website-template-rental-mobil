@@ -8,7 +8,7 @@ Menu, footer, pilihan bahasa, dan detail mobil dibuat sekali di `situs.js` untuk
 
 1. Salin semua file.
 2. Isi `data.js`: nama, empat warna (`warna`, `tombol`, `aksen`, `bayang`), nomor WhatsApp, email, alamat, titik peta, armada, harga, layanan, tujuan perjalanan, pelanggan, dan tanya jawab. Logo di `PELANGGAN` adalah contoh karangan; ganti dengan pelanggan asli yang sudah memberi izin.
-3. Taruh foto mobil berlatar transparan (WebP) di folder `foto`. Mobil tanpa foto memakai ilustrasi dari `gambar.js`.
+3. Taruh foto mobil berlatar transparan (WebP) di folder `foto`. Dari foto biasa: `python3 alat/foto-mobil.py foto-asli.jpg foto/avanza.webp` menghapus latar, melembutkan pinggiran, dan memberi bayangan. Tutup plat nomor dulu, dan pakai foto yang tidak menempel dengan mobil lain di belakangnya. Mobil tanpa foto memakai ilustrasi dari `gambar.js`.
 4. Ganti `bagikan.jpg` (1200x630), yaitu gambar yang muncul saat link dibagikan di WhatsApp.
 5. Jalankan `node siapkan.mjs` untuk mengisi judul, deskripsi, ikon, dan info Google.
 6. Tambahkan terjemahan Inggris untuk tulisan baru di `bahasa.js`. Yang belum ada tetap tampil dalam bahasa Indonesia.
