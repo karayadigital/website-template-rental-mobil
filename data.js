@@ -17,8 +17,6 @@ const RENTAL = {
   instagram: '', // tanpa @
   jam: 'Buka 24 jam',
   tentang: 'Sewa mobil harian dan bulanan untuk keluarga, perjalanan kantor, dan rombongan.',
-  // Tulisan kecil di footer. Kosongkan kalau datanya sudah asli.
-  catatan: 'Logo pelanggan, armada, harga, dan syarat sewa di website ini masih contoh.',
 };
 
 // Armada yang tampil di beranda, tiga id mobil.

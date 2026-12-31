@@ -1,0 +1,88 @@
+// Terjemahan Inggris. Kiri: tulisan Indonesia persis seperti di website, kanan: Inggrisnya.
+// Tulisan yang belum ada di sini tetap tampil dalam bahasa Indonesia.
+// Isi {n}, {nama}, dan sejenisnya jangan diubah, karena diganti otomatis.
+const INGGRIS = {
+  // menu dan footer
+  'Beranda': 'Home', 'Armada': 'Cars', 'Layanan': 'Services', 'Kontak': 'Contact', 'Halaman': 'Pages', 'Hubungi kami': 'Contact us', 'Kantor': 'Office',
+  'Buka di Google Maps': 'Open in Google Maps', 'Buka menu': 'Open menu', 'Menu': 'Menu', 'Buka 24 jam': 'Open 24 hours',
+  'Mobilnya siap. Tinggal tentukan tanggalnya.': 'The car is ready. Just pick your dates.', 'Pilih mobil sekarang': 'Choose a car now',
+  // hero
+  'Sewa mobil di {kota}, tinggal geser dan pilih': 'Rent a car in {kota}, just swipe and choose',
+  'Pilih mobil': 'Choose a car', 'Saring mobil': 'Filter cars', 'Jumlah kursi': 'Number of seats', 'Budget per hari': 'Budget per day',
+  'Kursi': 'Seats', 'Transmisi': 'Transmission', 'Harga': 'Price', 'Sampai {n}': 'Up to {n}', '{n} kursi': '{n} seats', '{n} koper': '{n} bags', '1 koper': '1 bag',
+  '{n} hari': '{n} days', '1 hari': '1 day', 'per hari': 'per day', ' atau ': ' or ', 'Matic': 'Automatic', 'Manual': 'Manual', 'Bensin': 'Petrol', 'Diesel': 'Diesel',
+  'Belum ada mobil yang pas dengan pilihan ini.': 'No car matches these choices yet.', 'Tampilkan semua mobil': 'Show all cars',
+  'Geser untuk ganti mobil': 'Swipe to change car', 'Mobil sebelumnya': 'Previous car', 'Mobil berikutnya': 'Next car',
+  'Atur sewa': 'Set up your rental', 'Mulai sewa': 'Start date', 'Lama sewa': 'Rental length', 'Kurangi hari': 'Fewer days', 'Tambah hari': 'More days',
+  'Pengemudi': 'Driver', 'Lepas kunci': 'Self-drive', 'Dengan sopir (+{n})': 'With driver (+{n})', 'Estimasi total': 'Estimated total', 'Sewa sekarang': 'Rent now',
+  // pesan WhatsApp
+  'Halo {nama}, saya mau sewa mobil:': 'Hello {nama}, I would like to rent a car:', 'Mobil: {n}': 'Car: {n}', 'Mulai: {n}': 'Start: {n}', 'Kembali: {n}': 'Return: {n}',
+  'Pengemudi: dengan sopir': 'Driver: with driver', 'Pengemudi: lepas kunci': 'Driver: self-drive', 'Estimasi: {n}': 'Estimate: {n}', 'Apakah mobilnya tersedia?': 'Is the car available?',
+  'Halo {nama}, saya mau konsultasi soal sewa mobil.': 'Hello {nama}, I would like to ask about renting a car.',
+  'Halo {nama}, saya mau tanya layanan {n}.': 'Hello {nama}, I would like to ask about this service: {n}.',
+  'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day. Is it available?',
+  'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari dengan sopir. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day with a driver. Is it available?',
+  // beranda
+  'Pelanggan': 'Customers', 'Pelanggan kami': 'Our customers', 'logo contoh': 'sample logos', 'Armada pilihan': 'Featured cars', 'Lihat semua armada': 'See all cars',
+  'Pilih tujuan': 'Choose a destination', 'Tujuan': 'Destination', 'Mau jalan ke mana?': 'Where are you going?', 'dari {kota}': 'from {kota}', 'perkiraan di jalan': 'estimated drive', 'Lihat mobilnya': 'See this car',
+  'Bandara Soetta': 'Soetta Airport', '45 menit': '45 minutes', '2,5 jam': '2.5 hours', '3 jam': '3 hours', '8 jam': '8 hours',
+  'Bagasi cukup untuk koper keluarga, dan tetap gampang parkir di terminal.': 'Enough boot space for the family luggage, and still easy to park at the terminal.',
+  'Banyak tanjakan. Mesin diesel 2.400 cc lebih santai saat mobil penuh.': 'Plenty of climbs. The 2,400 cc diesel copes better with a full car.',
+  'Pas untuk rombongan ke pantai. Satu mobil, semua ikut.': 'Right for a group trip to the beach. One vehicle, everyone on board.',
+  'Kursi baris kedua lega untuk perjalanan tol yang panjang.': 'A roomy second row for the long toll road drive.',
+  'Kabin tujuh kursi dan irit untuk perjalanan sehari penuh.': 'A fuel-saving seven-seater for a full day on the road.',
+  'Cara sewa': 'How to rent', 'Pilih mobil dan tanggal': 'Choose a car and dates', 'Geser katalog, lalu atur tanggal, lama sewa, dan pengemudi. Estimasi harganya langsung terlihat.': 'Swipe the catalog, then set the date, rental length and driver. You see the estimated price right away.',
+  'Kirim lewat WhatsApp': 'Send it on WhatsApp', 'Pesannya sudah terisi otomatis. Admin membalas dengan ketersediaan mobil dan cara pembayaran.': 'The message is already filled in. Our admin replies with availability and how to pay.',
+  'Terima mobilnya': 'Get the car', 'Ambil di kantor atau minta diantar. Cek kondisi mobil bersama petugas sebelum berangkat.': 'Pick it up at our office or have it delivered. Check the car with our staff before you leave.',
+  'Yang sering ditanyakan': 'Common questions',
+  'Apa syarat sewa lepas kunci?': 'What do I need for a self-drive rental?', 'KTP dan SIM A yang masih berlaku. Admin bisa meminta jaminan tambahan sebelum mobil diserahkan.': 'A valid ID card and a car driving licence. Our admin may ask for an extra deposit before handing over the car.',
+  'Apakah harga sudah termasuk bensin?': 'Is fuel included in the price?', 'Belum. Mobil diserahkan dan dikembalikan dengan isi bensin yang sama.': 'No. Return the car with the same amount of fuel you received it with.',
+  'Bagaimana kalau telat mengembalikan?': 'What if I return the car late?', 'Kabari admin lewat WhatsApp secepatnya. Kelebihan waktu dihitung per jam.': 'Tell our admin on WhatsApp as soon as you can. Extra time is charged by the hour.',
+  'Boleh dipakai ke luar kota?': 'Can I drive out of town?', 'Boleh. Sebutkan tujuannya saat memesan supaya admin menyiapkan mobil yang sesuai.': 'Yes. Tell us where you are going when you book so our admin can prepare a suitable car.',
+  // armada dan detail mobil
+  'Semua armada': 'All cars', 'Klik mobilnya untuk melihat spesifikasi, susunan kursi, dan ukurannya.': 'Click a car to see its specifications, seating layout and size.', 'Saring armada': 'Filter cars', 'Semua': 'All', '{n} mobil': '{n} cars', '1 mobil': '1 car',
+  'Urutkan': 'Sort', 'Harga termurah': 'Lowest price', 'Harga tertinggi': 'Highest price', 'Kursi terbanyak': 'Most seats',
+  'Mesin': 'Engine', 'Tenaga': 'Power', 'Bahan bakar': 'Fuel', 'Tangki': 'Tank', 'Koper besar': 'Large suitcases', '{n} liter': '{n} litres', 'Tutup': 'Close',
+  'Susunan kursi, {n} dari depan': 'Seating layout, {n} from the front', '{n} kursi termasuk sopir': '{n} seats including the driver', 'Panjang dan tinggi dalam mm, lebar {n}': 'Length and height in mm, width {n}',
+  'Tanya lewat WhatsApp': 'Ask on WhatsApp', 'Atur tanggal sewa': 'Set rental dates', 'Hanya dengan sopir, tambah {n} per hari.': 'With driver only, add {n} per day.', 'Spesifikasi bisa berbeda tergantung tahun dan tipe unit.': 'Specifications may vary by year and model.',
+  'Foto': 'Photo', 'diedit (latar dihapus)': 'edited (background removed)',
+  'Dalam kota, parkir sempit, berdua sampai berempat.': 'City driving, tight parking, two to four people.', 'Keluarga, antar jemput, dan perjalanan harian.': 'Families, pick-ups and daily trips.',
+  'Keluarga yang sering ke luar kota.': 'Families who often travel out of town.', 'Perjalanan jauh dan tamu kantor.': 'Long trips and business guests.', 'Jalan menanjak, proyek, dan acara resmi.': 'Hilly roads, project sites and formal events.', 'Rombongan, wisata, dan acara kantor.': 'Groups, sightseeing and company events.',
+  // layanan
+  'Layanan sewa mobil': 'Car rental services', 'Slide layanan': 'Service slides', 'Baca penjelasannya': 'Read the details', 'Jeda': 'Pause', 'Putar otomatis': 'Play', 'Yang kamu dapat': 'What you get', 'Yang perlu disiapkan': 'What to prepare', 'Tanya layanan ini': 'Ask about this service', 'Lihat {n}': 'See the {n}', '{n} dari {total}': '{n} of {total}',
+  'Kamu yang pegang setir.': 'You take the wheel.', 'Mobil diserahkan ke kamu dan dipakai sesuai lama sewa. Cocok kalau jadwalnya berubah-ubah atau kamu lebih nyaman menyetir sendiri.': 'We hand you the car for the length of your rental. Good if your schedule changes or you prefer to drive yourself.',
+  'Mobil dicek bersama sebelum jalan': 'We check the car together first', 'Ambil di kantor atau minta diantar': 'Office pick-up or delivery', 'Perpanjang lewat WhatsApp': 'Extend on WhatsApp', 'KTP asli': 'Original ID card', 'SIM A yang masih berlaku': 'A valid car driving licence', 'Jaminan sesuai kesepakatan': 'A deposit as agreed',
+  'Dengan sopir': 'With a driver', 'Duduk di belakang, sampai tujuan.': 'Sit back until you arrive.', 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai. Kamu bisa istirahat atau tetap kerja di jalan.': 'The driver picks you up at your address and stays with you for the whole trip. Rest or keep working on the way.',
+  'Sopir dan mobil dalam satu harga': 'Driver and car in one price', 'Jemput di rumah, kantor, atau hotel': 'Pick-up at home, office or hotel', 'Rute boleh lebih dari satu tujuan': 'More than one stop is fine', 'Alamat dan jam jemput': 'Pick-up address and time', 'Daftar tujuan': 'Your list of stops', 'Jumlah penumpang dan barang': 'Number of passengers and bags',
+  'Antar jemput bandara': 'Airport transfer', 'Mendarat, langsung ada yang jemput.': 'Land, and your ride is there.', 'Kirim nomor penerbangan saat memesan supaya jam jemput bisa disesuaikan dengan jadwal pesawat kamu.': 'Send your flight number when you book so we can match the pick-up time to your flight.',
+  'Jemput di area kedatangan': 'Pick-up at arrivals', 'Mobil dipilih sesuai jumlah koper': 'A car that fits your luggage', 'Bisa sekali jalan atau pulang pergi': 'One way or return', 'Nomor penerbangan': 'Flight number', 'Nama penumpang': 'Passenger name', 'Alamat tujuan': 'Destination address',
+  'Sewa bulanan': 'Monthly rental', 'Satu mobil, satu tagihan, sebulan penuh.': 'One car, one bill, a full month.', 'Untuk operasional kantor, proyek, atau kebutuhan pribadi yang panjang tanpa harus membeli mobil.': 'For office use, projects or longer personal needs, without buying a car.',
+  'Harga dibicarakan sesuai durasi': 'Price agreed by duration', 'Jadwal servis diatur bersama': 'Service schedule planned together', 'Bisa lebih dari satu mobil': 'More than one car is possible', 'Data perusahaan atau KTP': 'Company details or ID card', 'Jenis dan jumlah mobil': 'Type and number of cars',
+  'Rombongan dan wisata': 'Groups and tours', 'Lima belas orang, satu mobil.': 'Fifteen people, one vehicle.', 'Untuk liburan keluarga besar, acara kantor, dan kunjungan. Tidak perlu konvoi atau saling tunggu di jalan.': 'For big family holidays, company events and visits. No convoy, no waiting for each other on the road.',
+  'Sampai 15 penumpang': 'Up to 15 passengers', 'Selalu dengan sopir': 'Always with a driver', 'Rute wisata bisa disusun bersama': 'We can plan the route together', 'Jumlah peserta': 'Number of people', 'Tanggal dan rute': 'Dates and route', 'Titik kumpul': 'Meeting point',
+  // kontak
+  'Untuk penawaran resmi, kerja sama, dan kebutuhan perusahaan, kirim lewat email di bawah ini.': 'For formal quotes, partnerships and company needs, send us an email below.',
+  'Nama lengkap': 'Full name', 'Perusahaan (opsional)': 'Company (optional)', 'Email': 'Email', 'Nomor telepon (opsional)': 'Phone number (optional)', 'Keperluan': 'Subject', 'Permintaan penawaran': 'Request a quote', 'Sewa untuk perusahaan': 'Company rental', 'Kerja sama': 'Partnership', 'Masukan dan keluhan': 'Feedback and complaints', 'Lainnya': 'Other', 'Pesan': 'Message', 'Kirim email': 'Send email',
+  'Aplikasi email kamu akan terbuka dengan pesan yang sudah terisi. Tekan kirim di sana. Kalau tidak terbuka, salin pesannya dan kirim ke': 'Your email app will open with the message filled in. Press send there. If it does not open, copy the message and send it to',
+  'Salin pesan': 'Copy message', 'Pesan tersalin': 'Message copied', 'Gagal menyalin, blok pesannya secara manual': 'Could not copy, select the message by hand', 'Alamat': 'Address', 'Jam buka': 'Opening hours', 'Buka rute di Google Maps': 'Get directions in Google Maps', 'Peta lokasi {nama}': 'Map of {nama}',
+  'Nama': 'Name', 'Perusahaan': 'Company', 'Telepon': 'Phone',
+};
+
+let inggris = false;
+try { inggris = localStorage.getItem('bahasa') === 'en'; } catch {}
+
+// T('{n} kursi', { n: 7 }) menghasilkan '7 kursi' atau '7 seats'.
+const T = (s, isi = {}) => ((inggris && INGGRIS[s]) || s).replace(/\{(\w+)\}/g, (_, k) => isi[k] ?? '');
+// Jumlah: bentuk tunggal bahasa Inggris berbeda, jadi '1 hari' punya terjemahan sendiri.
+const J = (n, kata) => n === 1 && inggris ? T('1 ' + kata) : T('{n} ' + kata, { n });
+
+if (inggris) {
+  document.documentElement.lang = 'en';
+  // Isi data.js. Transmisi dilewati karena dipakai untuk menyaring, jadi diterjemahkan saat ditampilkan.
+  const ubah = o => { for (const k in o) { if (k === 'transmisi' || k === 'kredit') continue; if (typeof o[k] === 'string') o[k] = INGGRIS[o[k]] || o[k]; else if (o[k] && typeof o[k] === 'object') ubah(o[k]); } };
+  [RENTAL, TUJUAN, LAYANAN, TANYA, MOBIL].forEach(ubah);
+  // Tulisan yang ada langsung di HTML.
+  const jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (jalan.nextNode()) { const n = jalan.currentNode, t = n.data.trim(); if (INGGRIS[t]) n.data = n.data.replace(t, INGGRIS[t]); }
+  for (const e of document.querySelectorAll('[aria-label]')) e.ariaLabel = T(e.ariaLabel);
+}

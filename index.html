@@ -25,7 +25,7 @@
 
   <main class="katalog" aria-label="Pilih mobil">
     <div class="info">
-      <h1>Sewa mobil di <span id="kota"></span>, tinggal geser dan pilih</h1>
+      <h1 id="judul"></h1>
       <form id="saring" aria-label="Saring mobil">
         <select id="fKursi" aria-label="Jumlah kursi"></select>
         <select id="fTrans" aria-label="Transmisi"></select>
@@ -54,17 +54,19 @@
       <button type="button" id="kurang" aria-label="Kurangi hari">−</button><output id="hari"></output><button type="button" id="tambah" aria-label="Tambah hari">+</button></div></div>
     <label for="fSopir">Pengemudi<select id="fSopir"></select></label>
     <p>Estimasi total<strong id="total"></strong></p>
-    <a id="kirim" class="utama" target="_blank" rel="noopener"></a>
+    <a id="kirim" class="utama" target="_blank" rel="noopener">Sewa sekarang</a>
   </form>
 </div>
 
 <section class="pelanggan" aria-label="Pelanggan"><h2>Pelanggan kami <small>logo contoh</small></h2><div id="logo"></div></section>
 
-<section id="armada"><div class="kepalaBagian"><h2>Armada pilihan</h2><a class="garisan" id="semua" href="armada.html"></a></div><ul class="kisi" id="kisi"></ul></section>
+<section id="armada"><div class="kepalaBagian"><h2>Armada pilihan</h2><a class="lihat" href="armada.html">Lihat semua armada<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></div><ul class="kisi" id="kisi"></ul></section>
 
-<section id="perjalanan" aria-label="Pilih tujuan"><div class="kepalaBagian"><h2>Mau jalan ke mana?</h2><div class="pilih" id="tujuan" role="radiogroup" aria-label="Tujuan"></div></div>
-  <div class="pemandangan" aria-hidden="true"><div id="latar"></div><div class="aspal"></div><div id="pelaju"></div></div>
-  <div class="hasil" aria-live="polite"><p><b><span id="km">0</span> km</b>dari <span id="asal"></span></p><p><b id="jamJalan"></b>perkiraan di jalan</p><p class="saran"><b id="saran"></b><span id="alasan"></span></p><button type="button" class="utama" id="lihatSaran">Lihat mobilnya</button></div>
+<section id="perjalanan" aria-label="Pilih tujuan">
+  <div class="rencana"><h2>Mau jalan ke mana?</h2><div class="pilih" id="tujuan" role="radiogroup" aria-label="Tujuan"></div>
+    <div class="jarak" aria-live="polite"><p><b id="km"></b><span id="asal"></span></p><p><b id="jamJalan"></b>perkiraan di jalan</p><p class="saran"><b id="saran"></b><span id="alasan"></span></p></div>
+    <button type="button" class="utama" id="lihatSaran">Lihat mobilnya</button></div>
+  <div class="fotoSaran" id="fotoSaran"></div>
 </section>
 
 <section id="cara"><h2>Cara sewa</h2>
@@ -79,6 +81,7 @@
 
 <div id="kaki"></div>
 <script src="data.js"></script>
+<script src="bahasa.js"></script>
 <script src="gambar.js"></script>
 <script src="situs.js"></script>
 <script src="beranda.js"></script>
