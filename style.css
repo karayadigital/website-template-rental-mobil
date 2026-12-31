@@ -295,12 +295,11 @@ figcaption{font-size:14px;color:var(--redup)}
 #titik.putar [aria-current] i::after{animation:isiGaris 6.5s linear}
 @keyframes isiGaris{from{transform:scaleX(0)}}
 #jeda{order:-1;min-height:44px;padding:0 14px;border:1px solid var(--garis);border-radius:10px;background:none;font-size:15px;white-space:nowrap}
-#rincian{padding:clamp(56px,8vw,96px) var(--tepi);display:grid;gap:clamp(56px,8vw,104px)}
-article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px 72px;align-items:center;scroll-margin-top:32px}
-.fotoLayanan{position:relative;isolation:isolate;height:380px;border-radius:16px;overflow:hidden;background:var(--merek)}
-article:nth-child(even) .fotoLayanan{order:2}
+#rincian{padding:clamp(56px,8vw,96px) var(--tepi);display:grid;gap:clamp(32px,4vw,48px)}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 72px;align-items:start;padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--garis);scroll-margin-top:16px}
+article:first-child{padding-top:0;border:0}
 article .lead{margin-top:12px;color:var(--redup)}
-.dua2{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:24px}
+.dua2{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:8px}
 .dua2 h3{font-size:17px}
 .dua2 li{margin-top:8px;padding-left:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b242f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") 0 5px/16px no-repeat}
 .aksi{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
@@ -351,7 +350,6 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
   .tutup{right:12px;top:12px;z-index:3;background:var(--putih)}
   .kolom{grid-template-columns:1fr 1fr}
   article,.kontak{grid-template-columns:minmax(0,1fr)}
-  article:nth-child(even) .fotoLayanan{order:0}
 }
 @media(max-width:760px){
   .judul{padding:28px 20px 30px}
@@ -366,7 +364,6 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
   #titik button{align-items:end}
   #titik button span{display:none}
   #titik button{padding:18px 0}
-  .fotoLayanan{height:240px}
   .dua2{grid-template-columns:minmax(0,1fr)}
   #surat{grid-template-columns:minmax(0,1fr)}
   #surat .utama{justify-self:stretch}
@@ -380,9 +377,9 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
   .deret{width:auto}.deret ul{flex-wrap:wrap;padding:0 var(--tepi)}.deret ul+ul{display:none}
 }
 @media(max-width:760px){
-  #mozaik{grid-template-columns:1fr 1fr;grid-auto-rows:190px;gap:10px;margin-top:24px}
-  #mozaik li,#mozaik li:nth-child(2){grid-column:auto}
-  #mozaik li:first-child{grid-column:1/-1}
+  #mozaik{grid-template-columns:minmax(0,1fr);grid-auto-rows:180px;gap:10px;margin-top:24px}
+  #mozaik li:nth-child(n){grid-column:auto}
+
   #mozaik>li>a{padding:14px 16px}#mozaik h3{font-size:18px}#mozaik p{font-size:14px;line-height:1.45}
   #cara{grid-template-columns:minmax(0,1fr)}
   .fotoCara{min-height:230px}

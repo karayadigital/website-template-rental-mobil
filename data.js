@@ -37,7 +37,6 @@ const SUASANA = {
   jakarta: { foto: 'foto/suasana/jakarta.webp', lebar: 1920, fokus: '60% 60%', kredit: { teks: 'Foto: BimTja', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Jakarta_CBD_from_South_Jakarta.jpg' } }, // Skyline Jakarta (Segitiga Emas) dari Jakarta Selatan
   dasbor: { foto: 'foto/suasana/dasbor.webp', lebar: 1920, fokus: '50% 60%' }, // Pemandangan dari balik dasbor waktu senja
   kunci: { foto: 'foto/suasana/kunci.webp', lebar: 1062, fokus: '70% 50%' }, // Tangan menyerahkan kunci mobil
-  bandara: { foto: 'foto/suasana/bandara.webp', lebar: 1920, fokus: '55% 75%' }, // Dua penumpang jalan di lorong bandara, dari belakang
   tol: { foto: 'foto/suasana/tol.webp', lebar: 1920, fokus: '70% 75%', kredit: { teks: 'Foto: Apri DAV', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Trans_Java_Toll_Road_km_456.jpg' } }, // Jalan Tol Trans Jawa ruas Semarang-Solo
   teh: { foto: 'foto/suasana/teh.webp', lebar: 1920, fokus: '50% 55%', kredit: { teks: 'Foto: Maxbowen888', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Kebun_Teh_Cukul.jpg' } }, // Kebun teh Cukul, Pangalengan, Bandung Selatan
   pantai: { foto: 'foto/suasana/pantai.webp', lebar: 1920, fokus: '60% 60%', kredit: { teks: 'Foto: Midori', lisensi: 'CC BY 3.0', urlLisensi: 'https://creativecommons.org/licenses/by/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Barakuda_Beach_2_Karimun_Jawa.jpg' } }, // Pantai Barakuda, Karimunjawa (bukan Anyer, jangan ditulis Anyer)
@@ -45,9 +44,18 @@ const SUASANA = {
   semarang: { foto: 'foto/suasana/semarang.webp', lebar: 1920, fokus: '50% 40%', kredit: { teks: 'Foto: Philip Nalangan', lisensi: 'CC BY 4.0', urlLisensi: 'https://creativecommons.org/licenses/by/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Lawang_Sewu_Semarang_Indonesia_3.jpg' } }, // Lawang Sewu, Semarang
   'jakarta-ikon': { foto: 'foto/suasana/jakarta-ikon.webp', lebar: 1920, fokus: '72% 45%', kredit: { teks: 'Foto: Gunawan Kartapranata', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Jakarta_Panorama.jpg' } }, // Monas dan pusat kota Jakarta (foto 2008)
   soetta: { foto: 'foto/suasana/soetta.webp', lebar: 1920, fokus: '20% 45%', kredit: { teks: 'Foto: Bryan 395', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Soekarno-HattaTerminal3.jpg' } }, // Bandara Soekarno-Hatta (foto 2009, jangan ditulis Terminal 3 yang sekarang)
+  sopir: { foto: 'foto/suasana/sopir.webp', lebar: 1920, fokus: '40% 60%', kredit: { teks: 'Foto: Sharon Hahn Darlin', lisensi: 'CC BY 2.0', urlLisensi: 'https://creativecommons.org/licenses/by/2.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Lisbon,_Portugal_(Sharon_Hahn_Darlin)_taxista.jpg' } }, // Penumpang di kursi belakang, sopir menyetir
+  'sopir-pintu': { foto: 'foto/suasana/sopir-pintu.webp', lebar: 1920, fokus: '60% 22%', kredit: { teks: 'Foto: Laslovarga', lisensi: 'CC BY-SA 3.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/3.0/', sumber: 'https://commons.wikimedia.org/wiki/File:2Prince_of_Wales_Hotel,_Niagara-on-the-Lake.JPG' } }, // Petugas berseragam membuka pintu mobil
+  'jemput-papan': { foto: 'foto/suasana/jemput-papan.webp', lebar: 1920, fokus: '52% 0%', kredit: { teks: 'Foto: Chainwit.', lisensi: 'CC BY 4.0', urlLisensi: 'https://creativecommons.org/licenses/by/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Flughafen_I_Gusti_Ngurah_Rai_-_Denpasar_(2022)_-_IMG_09.jpg' } }, // Papan Area Penjemputan bandara (Bali, jangan ditulis Soekarno-Hatta)
+  'jemput-koper': { foto: 'foto/suasana/jemput-koper.webp', lebar: 1920, fokus: '40% 50%', kredit: { teks: 'Foto: ahead4220', lisensi: 'CC BY-SA 2.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/2.0/', sumber: 'https://commons.wikimedia.org/wiki/File:%E8%A6%B3%E5%85%89_(14299627671).jpg' } }, // Penumpang membawa koper ke area parkir
+  'bulanan-lobi': { foto: 'foto/suasana/bulanan-lobi.webp', lebar: 1920, fokus: '78% 100%', kredit: { teks: 'Foto: RasyaAbhirama13', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Lippo_Mall_Nusantara_main_lobby.jpg' } }, // Mobil di depan lobi gedung, Jakarta
+  'bulanan-deret': { foto: 'foto/suasana/bulanan-deret.webp', lebar: 1920, fokus: '50% 60%' }, // Banyak mobil sejenis di parkiran
+  rombongan: { foto: 'foto/suasana/rombongan.webp', lebar: 1000, fokus: '70% 60%', kredit: { teks: 'Foto: Solomon203', lisensi: 'CC BY-SA 4.0', urlLisensi: 'https://creativecommons.org/licenses/by-sa/4.0/', sumber: 'https://commons.wikimedia.org/wiki/File:Ho-Hsin_Bus_505-U9_right_side_at_THSR_Taichung_Station_20190817.jpg' } }, // Penumpang naik bus
+  parkiran: { foto: 'foto/suasana/parkiran.webp', lebar: 1920, fokus: '50% 38%' }, // Deretan mobil di gedung parkir
+  'tanda-tangan': { foto: 'foto/suasana/tanda-tangan.webp', lebar: 1062, fokus: '70% 50%' }, // Tanda tangan perjanjian
 };
 // Foto untuk bagian yang bukan layanan atau tujuan. Kosongkan ('') untuk latar warna polos.
-const LATAR = { beranda: 'jakarta', armada: 'tol', kontak: '', cara: 'kunci', ajakan: 'dasbor' };
+const LATAR = { beranda: 'jakarta', armada: 'parkiran', kontak: '', cara: 'tanda-tangan', ajakan: 'tol' };
 
 // Logo pelanggan. Semua nama di bawah ini fiktif. Ganti dengan pelanggan asli yang sudah memberi izin.
 // logo: file gambar opsional, misalnya 'logo/nama.svg'. Kalau kosong, dipakai bentuk dan nama.
@@ -75,20 +83,21 @@ const TUJUAN = [
   { id: 'borobudur', foto: 'borobudur', nama: 'Borobudur', km: 530, jam: '8 jam', mobil: 'hiace', isi: 'Pas untuk rombongan wisata. Satu mobil, semua ikut.' },
 ];
 
+// foto: kartu di beranda. foto2: slide di halaman Layanan. Pakai foto berbeda supaya tidak ada yang dobel.
 const LAYANAN = [
-  { id: 'lepas-kunci', foto: 'dasbor', foto2: 'kunci', judul: 'Lepas kunci', mobil: 'brio', isi: 'Kamu yang pegang setir.',
+  { id: 'lepas-kunci', foto: 'kunci', foto2: 'dasbor', judul: 'Lepas kunci', mobil: 'brio', isi: 'Kamu yang pegang setir.',
     jelas: 'Mobil diserahkan ke kamu dan dipakai sesuai lama sewa. Cocok kalau jadwalnya berubah-ubah atau kamu lebih nyaman menyetir sendiri.',
     dapat: ['Mobil dicek bersama sebelum jalan', 'Ambil di kantor atau minta diantar', 'Perpanjang lewat WhatsApp'], siapkan: ['KTP asli', 'SIM A yang masih berlaku', 'Jaminan sesuai kesepakatan'] },
-  { id: 'dengan-sopir', foto: 'tol', judul: 'Dengan sopir', mobil: 'fortuner', isi: 'Duduk di belakang, sampai tujuan.',
+  { id: 'dengan-sopir', foto: 'sopir', foto2: 'sopir-pintu', judul: 'Dengan sopir', mobil: 'fortuner', isi: 'Duduk di belakang, sampai tujuan.',
     jelas: 'Sopir menjemput di alamat kamu dan menemani sampai perjalanan selesai. Kamu bisa istirahat atau tetap kerja di jalan.',
     dapat: ['Sopir dan mobil dalam satu harga', 'Jemput di rumah, kantor, atau hotel', 'Rute boleh lebih dari satu tujuan'], siapkan: ['Alamat dan jam jemput', 'Daftar tujuan', 'Jumlah penumpang dan barang'] },
-  { id: 'bandara', foto: 'bandara', judul: 'Antar jemput bandara', mobil: 'innova', isi: 'Mendarat, langsung ada yang jemput.',
+  { id: 'bandara', foto: 'jemput-papan', foto2: 'jemput-koper', judul: 'Antar jemput bandara', mobil: 'innova', isi: 'Mendarat, langsung ada yang jemput.',
     jelas: 'Kirim nomor penerbangan saat memesan supaya jam jemput bisa disesuaikan dengan jadwal pesawat kamu.',
     dapat: ['Jemput di area kedatangan', 'Mobil dipilih sesuai jumlah koper', 'Bisa sekali jalan atau pulang pergi'], siapkan: ['Nomor penerbangan', 'Nama penumpang', 'Alamat tujuan'] },
-  { id: 'bulanan', foto: 'jakarta', judul: 'Sewa bulanan', mobil: 'avanza', isi: 'Satu mobil, satu tagihan, sebulan penuh.',
+  { id: 'bulanan', foto: 'bulanan-lobi', foto2: 'bulanan-deret', judul: 'Sewa bulanan', mobil: 'avanza', isi: 'Satu mobil, satu tagihan, sebulan penuh.',
     jelas: 'Untuk operasional kantor, proyek, atau kebutuhan pribadi yang panjang tanpa harus membeli mobil.',
     dapat: ['Harga dibicarakan sesuai durasi', 'Jadwal servis diatur bersama', 'Bisa lebih dari satu mobil'], siapkan: ['Data perusahaan atau KTP', 'Lama sewa', 'Jenis dan jumlah mobil'] },
-  { id: 'rombongan', foto: 'pantai', judul: 'Rombongan dan wisata', mobil: 'hiace', isi: 'Lima belas orang, satu mobil.',
+  { id: 'rombongan', foto: 'rombongan', foto2: 'pantai', judul: 'Rombongan dan wisata', mobil: 'hiace', isi: 'Lima belas orang, satu mobil.',
     jelas: 'Untuk liburan keluarga besar, acara kantor, dan kunjungan. Tidak perlu konvoi atau saling tunggu di jalan.',
     dapat: ['Sampai 15 penumpang', 'Selalu dengan sopir', 'Rute wisata bisa disusun bersama'], siapkan: ['Jumlah peserta', 'Tanggal dan rute', 'Titik kumpul'] },
 ];
