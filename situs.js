@@ -16,6 +16,18 @@ const IKON = {
   tenaga: 'M13 3L6 13h5l-1 8 8-11h-5z',
 };
 const ikon = n => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[n]}"/></svg>`;
+// Bentuk di belakang mobil, beda untuk tiap bagian. .isi = bidang, .garis = garis tipis. Id layanan yang tidak dikenal memakai 'lepas-kunci'.
+const HIAS = {
+  'lepas-kunci': '<path class="isi" d="M130 440V200a170 170 0 01340 0V440z"/><path class="garis" d="M108 440V200a192 192 0 01384 0V440"/>',
+  'dengan-sopir': '<path class="isi" d="M150 40h330a24 24 0 010 48H150a24 24 0 010-48zM40 112h420a24 24 0 010 48H40a24 24 0 010-48zM230 184h330a24 24 0 010 48H230a24 24 0 010-48zM20 256h380a24 24 0 010 48H20a24 24 0 010-48zM120 328h440a24 24 0 010 48H120a24 24 0 010-48z"/><path class="garis" d="M500 40h66a24 24 0 010 48h-66a24 24 0 010-48zM420 256h140a24 24 0 010 48H420a24 24 0 010-48z"/>',
+  bandara: '<path class="isi" d="M20 290a280 280 0 01560 0z"/><path class="garis" d="M-60 400H660M0 418H600M80 436H520"/>',
+  bulanan: Array.from({ length: 24 }, (_, i) => `<rect class="${[4, 9, 17].includes(i) ? 'garis' : 'isi'}" x="${24 + i % 6 * 94}" y="${34 + (i / 6 | 0) * 94}" width="82" height="82" rx="12"/>`).join(''),
+  rombongan: [[-50, 130], [70, 30], [252, -10], [434, 30], [554, 130]].map(([x, y], i) => `<rect class="${i === 3 ? 'garis' : 'isi'}" x="${x}" y="${y}" width="96" height="${420 - y}" rx="48"/>`).join(''),
+  tujuan: '<path class="aspal" d="M20 420C200 420 90 230 280 230S390 40 580 40"/><path class="garis putus" d="M20 420C200 420 90 230 280 230S390 40 580 40"/>',
+  'armada.html': '<path class="isi" d="M212 440V150h176v290z"/><path class="garis" d="M24 440V150M212 440V150M388 440V150M576 440V150"/>',
+  'kontak.html': '<path class="isi" d="M0 90h150v110H0zM180 90h230v110H180zM440 90h160v110H440zM0 230h150v210H0zM180 230h230v210H180zM440 230h160v210H440z"/><path class="garis" d="M296 290c-44-48-66-82-66-112a66 66 0 01132 0c0 30-22 64-66 112z"/>',
+};
+const hias = n => `<svg class="hias" viewBox="0 0 600 440" aria-hidden="true">${HIAS[n] || HIAS['lepas-kunci']}</svg>`;
 const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${aman(m.id)}">${gambar(m)}<b>${aman(m.merek + ' ' + m.nama)}</b><span>${J(m.kursi, 'kursi')}</span><span>${aman(m.transmisi.map(x => T(x)).join(T(' atau ')))}</span><span>${rp(m.harga)} ${T('per hari')}</span></button></li>`;
 
 {
@@ -64,6 +76,8 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
     location.reload();
   });
 
+  document.querySelector('.judul')?.insertAdjacentHTML('afterend', hias(kini));
+
   const menu = document.querySelector('.menu');
   document.addEventListener('click', e => { if (!e.target.closest('.menu summary')) menu.open = false; });
 
@@ -92,7 +106,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
     if (tenang.matches) return;
     // Foto terbang dari kartu yang diklik ke panel detail.
     const g = kotak.querySelector('.dGambar'), tujuan = g.getBoundingClientRect();
-    const r = dari?.querySelector('img,svg')?.getBoundingClientRect();
+    const r = dari?.querySelector('img,svg:not(.hias)')?.getBoundingClientRect();
     const awal = r ? `translate(${r.x + r.width / 2 - tujuan.x - tujuan.width / 2}px,${r.y + r.height / 2 - tujuan.y - tujuan.height / 2}px) scale(${r.width / tujuan.width})` : 'translateX(18%) scale(.92)';
     g.animate([{ transform: awal, opacity: r ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
   };

@@ -135,7 +135,7 @@
   $('tujuan').innerHTML = TUJUAN.map((x, i) => `<label><input type="radio" name="tujuan" id="tujuan-${aman(x.id)}" value="${i}"${i ? '' : ' checked'}><span>${aman(x.nama)}</span></label>`).join('');
   function jalanKe(i) {
     const x = TUJUAN[i], m = MOBIL.find(m => m.id === x.mobil);
-    $('fotoSaran').innerHTML = gambar(m);
+    $('fotoSaran').innerHTML = hias('tujuan') + gambar(m);
     $('km').textContent = x.km + ' km';
     $('jamJalan').textContent = x.jam;
     $('saran').textContent = `${m.merek} ${m.nama}`;
