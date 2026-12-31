@@ -24,7 +24,7 @@
     $(id).value = s[kunci];
     $(id).addEventListener('change', e => { s[kunci] = e.target.value; ubah(); });
   };
-  const gambar = m => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false">` : gambarMobil(m);
+  const gambar = m => m.foto ? `<img src="${aman(m.foto)}" alt="${aman(m.merek + ' ' + m.nama)}" draggable="false" loading="lazy" decoding="async">` : gambarMobil(m);
 
   // ---------- katalog ----------
   function saring() {
@@ -134,7 +134,7 @@
   });
   const kredit = MOBIL.filter(m => m.kredit);
   $('kredit').hidden = !kredit.length;
-  $('kredit').querySelector('ul').innerHTML = kredit.map(({ nama, kredit: k }) => `<li>${aman(nama)}: <a href="${aman(k.sumber)}">${aman(k.oleh)}</a>, ${aman(k.lisensi)}, latar dihapus</li>`).join('');
+  $('kredit').querySelector('ul').innerHTML = kredit.map(({ nama, kredit: k }) => `<li>${aman(nama)}: <a href="${aman(k.sumber)}">${aman(k.oleh)}</a>, ${aman(k.lisensi)}, diedit (latar dihapus)</li>`).join('');
 
   const unik = a => [...new Set(a)];
   opsi('fKursi', 'kursi', [['', 'Kursi'], ...unik(MOBIL.map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, k + ' kursi'])], saring);
