@@ -73,14 +73,14 @@ button.unitPlat:hover{filter:brightness(1.12)}.papan :focus-visible{outline-colo
 .baris .tombol{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap}
 .redupkan .bKend,.redupkan .bUang,.redupkan .bUnit{opacity:.5}
 .bUnit{display:flex;flex-wrap:wrap;gap:5px;align-content:center}
-.armada .baris{grid-template-columns:auto auto minmax(max-content,1fr)}.armada .bUnit{grid-column:1/-1}.armada .bKend{grid-column:1/3}.armada .bUang{align-self:center;text-align:right}
+.armada .baris{grid-template-columns:max-content max-content 1fr;column-gap:10px}.armada .bUnit{grid-column:1/-1}.armada .bKend{grid-column:1/3;width:0;min-width:100%}.armada .bUang{align-self:center;text-align:right}
 .bSaklar{display:flex;gap:6px;align-items:center}.armada .baris .tombol{grid-column:3;justify-content:flex-end}
 @container(min-width:860px){
   .baris,.kepalaTabel{display:grid;grid-template-columns:minmax(190px,1.35fr) minmax(130px,1fr) minmax(150px,1fr) minmax(105px,.7fr) minmax(185px,1.2fr) 150px;gap:0 16px;align-items:center}
   .kepalaTabel{padding:9px 18px;border-bottom:1px solid var(--garis);color:var(--redup);font-size:13px}.blok>h2+.kepalaTabel{padding-top:0}
   .tabel>.baris:first-child{border-top:0}.baris{padding-block:11px}
   .baris>*,.armada .baris>*{grid-column:auto!important}.armada .bUang{text-align:left}.baris .tombol{justify-content:flex-end}
-  .armada .baris,.armada .kepalaTabel{grid-template-columns:minmax(220px,1.4fr) minmax(110px,.7fr) minmax(190px,1.5fr) 76px 84px 72px}.bSaklar>span{display:none!important}.bSaklar .saklar{margin-left:-5px}
+  .armada .baris,.armada .kepalaTabel{grid-template-columns:minmax(220px,1.4fr) minmax(110px,.7fr) minmax(190px,1.5fr) 76px 84px 72px;column-gap:16px}.armada .bKend{width:auto;min-width:0}.bSaklar>span{display:none!important}.bSaklar .saklar{margin-left:-5px}
 }
 
 /* ---------- alat booking ---------- */
@@ -172,3 +172,8 @@ summary{padding:6px 0;font-weight:600;cursor:pointer}details .kolom{margin-top:1
 }
 @media(max-width:520px){.dua:not(.tetap){grid-column:1/-1}.logos{grid-template-columns:1fr 1fr}.unit{grid-template-columns:1fr 1fr 36px}.unit label:nth-child(3){grid-row:2;grid-column:1/3}.kosongkan{display:none}.fakta>div,.riwayat li{grid-template-columns:120px minmax(0,1fr)}.bulan h2{min-width:0;flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.tunggu::before{animation-duration:2s!important}}
+
+/* ---------- daftar panjang ---------- */
+.halaman{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:12px 0;font-size:14px}.halaman span{margin-right:auto;color:var(--redup)}.halaman b{margin:0;min-width:0;padding:0 6px;background:none;color:inherit;font-size:14px}.halaman button:disabled{opacity:.45;cursor:default}
+.blok>.halaman{border-top:1px solid var(--garis);margin-inline:0;padding-inline:18px}.lainnya{padding:12px 0}
+.papanIsi{max-height:min(440px,60vh);overflow-y:auto}

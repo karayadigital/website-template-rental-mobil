@@ -38,6 +38,8 @@ Permintaan dari website yang DP-nya tidak dikonfirmasi dalam `batasJam` jam diba
 
 Beranda memuat paling banyak tiga kendaraan. Menyalakan yang keempat otomatis mengeluarkan yang paling lama. Bagian Tentang perusahaan diisi dari panel, Pengaturan; kalau teksnya kosong, bagiannya tidak tampil.
 
+Data contoh untuk mencoba panel (50 kendaraan, 50 booking di tiap tahap, 50 pesan) diisi dan dihapus dari panel, Pengaturan, Data contoh. Isinya dibuat oleh `contoh.js`. Variabel `ISI_CONTOH` di server mengisinya satu kali tanpa masuk panel; nilai yang sama tidak mengisi dua kali. Daftar di panel dibagi 50 baris per halaman.
+
 Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa mengubah harga katalog.
 
 ### Jenis kendaraan

@@ -57,6 +57,7 @@ const Perintah = (() => {
       if (!x) { const m = { id: 'm-' + idBaru(), ...isi }; MOBIL.push(m); return { id: m.id, info: kabarBeranda(aturBeranda(m, d.unggulan)) }; }
       if (isi.foto !== x.foto) isi.kredit = undefined; // kredit foto lama tidak berlaku untuk foto baru
       if (isi.kursi !== x.kursi || jenis !== jenisnya(x)) isi.baris = undefined;
+      delete x.contoh; // sudah diubah admin, jadi bukan data contoh lagi
       Object.assign(x, isi); return { id: x.id, info: kabarBeranda(aturBeranda(x, d.unggulan)) };
     },
     beranda(d) { const m = cari(d.id); if (!m) return 'Kendaraan ini sudah dihapus.'; if (d.nyala && m.sembunyi) return 'Kendaraan ini sedang disembunyikan. Tampilkan dulu.'; return { info: kabarBeranda(aturBeranda(m, !!d.nyala)) }; },
@@ -72,6 +73,8 @@ const Perintah = (() => {
     hapusLogo(d) { const i = PELANGGAN[d.i]?.nama === d.nama ? d.i : PELANGGAN.findIndex(p => p.nama === d.nama); if (i < 0) return 'Logo ini sudah dihapus.'; PELANGGAN.splice(i, 1); return ''; },
     bacaSurat(d) { const s = SURAT.find(s => s.id === d.id); if (!s) return 'Pesan ini sudah dihapus.'; s.dibaca = !!d.dibaca; return ''; },
     hapusSurat(d) { const i = SURAT.findIndex(s => s.id === d.id); if (i < 0) return 'Pesan ini sudah dihapus.'; SURAT.splice(i, 1); return ''; },
+    isiContoh: () => Contoh.isi(),
+    hapusContoh: () => Contoh.hapus(),
     hapusLogoContoh() { const s = PELANGGAN.filter(p => !p.bentuk); PELANGGAN.splice(0, PELANGGAN.length, ...s); return ''; },
   };
   function jalankan(nama, data) {

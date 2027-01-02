@@ -99,6 +99,20 @@ test('pesan dari formulir Kontak masuk ke panel', async () => {
   await perintah('hapusSurat', { id: s.id }); assert.equal((await ambil()).length, 0);
 });
 
+test('data contoh terisi 50 per daftar, jadwalnya tidak bertabrakan, dan terhapus tanpa menyentuh data lain', async () => {
+  const ambil = async () => (await json(fetch(A + '/api/panel', { headers: { Cookie: kuki } }))).keadaan, awal = await ambil();
+  let p = await perintah('isiContoh', {}); assert.equal(p.salah, ''); const k = p.keadaan;
+  assert.equal(k.mobil.length, awal.mobil.length + 50); assert.equal(k.surat.length, awal.surat.length + 50); assert.deepEqual(k.mobil.slice(0, awal.mobil.length), awal.mobil);
+  for (const s of [['masuk'], ['jadi'], ['jalan'], ['servis'], ['selesai'], ['batal', 'tolak']]) assert.equal(k.booking.filter(b => b.contoh && s.includes(b.status)).length, 50, s[0]);
+  const kunci = k.booking.filter(b => b.contoh && ['jadi', 'jalan', 'servis'].includes(b.status)), sampai = b => new Date(Date.parse(b.mulai) + b.hari * 864e5).toISOString().slice(0, 10);
+  for (const a of kunci) for (const b of kunci) assert.ok(a === b || a.mobil !== b.mobil || a.unit !== b.unit || a.mulai >= sampai(b) || b.mulai >= sampai(a));
+  assert.ok(k.booking.filter(b => b.contoh).every(b => b.hari >= 1 && b.dibayar >= 0 && !b.batas));
+  assert.match((await perintah('isiContoh', {})).salah, /sudah ada/);
+  assert.equal((await minta({ mobil: 'contoh-1', mulai: besok(60), telp: '081255554444' })).salah, '');
+  p = await perintah('hapusContoh', {}); assert.match(p.info, /1 kendaraan contoh belum dihapus/);
+  const z = await ambil(); assert.equal(z.mobil.length, awal.mobil.length + 1); assert.equal(z.booking.length, awal.booking.length + 1); assert.deepEqual(z.surat, awal.surat);
+});
+
 test('satu nomor tidak bisa membanjiri, tebak sandi dibatasi, dan keluar mematikan sesi', async () => {
   let n = 0; for (let i = 0; i < 7; i++) if ((await minta({ telp: '081377776666' })).salah === '') n++; assert.equal(n, 5);
   let s; for (let i = 0; i < 9; i++) s = (await kirim('/api/masuk', { sandi: 'x' + i })).status; assert.equal(s, 429);

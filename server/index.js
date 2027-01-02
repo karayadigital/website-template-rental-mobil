@@ -30,6 +30,12 @@ export class RentalData extends DurableObject {
       CREATE TABLE IF NOT EXISTS sesi (sidik TEXT PRIMARY KEY, sandi TEXT NOT NULL, sampai INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS batas (kunci TEXT PRIMARY KEY, n INTEGER NOT NULL, sampai INTEGER NOT NULL);`);
     this.muat();
+    // Mengisi data contoh satu kali tanpa masuk panel. Nilainya dicatat, jadi yang sudah dihapus tidak terisi lagi.
+    const isi = env.ISI_CONTOH;
+    if (isi && this.tersimpan.data.contoh !== isi) ctx.blockConcurrencyWhile(async () => {
+      const h = this.r.Perintah.jalankan('isiContoh'); if (!h.salah) await this.simpan();
+      this.sql.exec('INSERT OR REPLACE INTO data VALUES (?, ?)', 'contoh', isi); this.tersimpan.data.contoh = isi;
+    });
   }
 
   // ---------- data ----------
@@ -54,6 +60,8 @@ export class RentalData extends DurableObject {
       for (const [k, v] of Object.entries({ rental, mobil: MOBIL, pelanggan: PELANGGAN })) { const s = JSON.stringify(v); if (data[k] !== s) { this.sql.exec('INSERT OR REPLACE INTO data VALUES (?, ?)', k, s); data[k] = s; } }
       for (const b of BOOKING) { const s = JSON.stringify(b); if (booking.get(b.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO booking VALUES (?, ?)', b.id, s); booking.set(b.id, s); } }
       for (const x of SURAT) { const s = JSON.stringify(x); if (surat.get(x.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO surat VALUES (?, ?)', x.id, s); surat.set(x.id, s); } }
+      const masih = new Set(BOOKING.map(b => b.id));
+      for (const id of [...booking.keys()]) if (!masih.has(id)) { this.sql.exec('DELETE FROM booking WHERE id = ?', id); booking.delete(id); }
       for (const id of [...surat.keys()]) if (!SURAT.some(x => x.id === id)) { this.sql.exec('DELETE FROM surat WHERE id = ?', id); surat.delete(id); }
       const dipakai = new Set([RENTAL.logo, RENTAL.fotoProfil, ...MOBIL.flatMap(m => [m.foto, m.fotoKatalog]), ...PELANGGAN.map(p => p.logo)]);
       for (const { sidik: s } of this.sql.exec('SELECT sidik FROM gambar').toArray()) if (!dipakai.has('unggahan/' + s)) this.sql.exec('DELETE FROM gambar WHERE sidik = ?', s);
