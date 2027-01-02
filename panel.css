@@ -146,3 +146,4 @@ summary{padding:6px 0;font-weight:600;cursor:pointer}details .kolom{margin-top:1
 /* Masuk dan keluar, hanya kalau servernya aktif. */
 .masuk form{display:grid;gap:14px;text-align:left}.masuk form[hidden]{display:none}.masuk form .utama{width:100%}
 button.lihatWeb{margin-top:0;border:0;background:none;text-align:left;text-decoration:underline}
+.surat li{display:grid;gap:10px;padding:18px 0;border-top:1px solid var(--garis)}.surat li:first-child{border-top:0;padding-top:0}.surat p{color:var(--redup);font-size:15px}.surat .isi{color:inherit;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}.surat .tombol{justify-content:flex-start}.surat .baru{box-shadow:inset 3px 0 var(--aksi);padding-left:16px}

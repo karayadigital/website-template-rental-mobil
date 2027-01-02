@@ -168,7 +168,7 @@
   });
   function terkirim(b) {
     $('pKode').textContent = b.kode;
-    $('pBatas').textContent = b.batas ? T('Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.', { n: new Date(b.batas).toLocaleString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : '';
+    $('pBatas').textContent = b.batas ? T('Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.', { n: new Date(b.batas).toLocaleString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: RENTAL.zona || 'Asia/Jakarta', timeZoneName: 'short' }) }) : '';
     $('pUlang').href = $('pLanjut').href;
     setTimeout(() => { tahap(true); $('pUlang').focus(); }); // setelah tautannya terbuka
   }

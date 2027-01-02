@@ -57,6 +57,8 @@ const Perintah = (() => {
     },
     // Nama ikut dikirim supaya yang terhapus tetap benar walau daftarnya baru berubah di perangkat lain.
     hapusLogo(d) { const i = PELANGGAN[d.i]?.nama === d.nama ? d.i : PELANGGAN.findIndex(p => p.nama === d.nama); if (i < 0) return 'Logo ini sudah dihapus.'; PELANGGAN.splice(i, 1); return ''; },
+    bacaSurat(d) { const s = SURAT.find(s => s.id === d.id); if (!s) return 'Pesan ini sudah dihapus.'; s.dibaca = !!d.dibaca; return ''; },
+    hapusSurat(d) { const i = SURAT.findIndex(s => s.id === d.id); if (i < 0) return 'Pesan ini sudah dihapus.'; SURAT.splice(i, 1); return ''; },
     hapusLogoContoh() { const s = PELANGGAN.filter(p => !p.bentuk); PELANGGAN.splice(0, PELANGGAN.length, ...s); return ''; },
   };
   function jalankan(nama, data) {
@@ -82,5 +84,13 @@ const Perintah = (() => {
     const kode = kodeBaru(), b = { id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, ...tambahan, status: 'masuk', dibuat: new Date().toISOString(), batas: batasBaru(), dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] };
     BOOKING.push(b); return { salah: '', booking: b };
   }
-  return { jalankan, minta, KUNCI_RENTAL };
+  // Pesan dari formulir Kontak.
+  function surat(d) {
+    const s = { nama: teks(d.nama, 80), instansi: teks(d.instansi, 80), email: teks(d.email, 100), telp: teks(d.telp, 25), perlu: teks(d.perlu, 60), pesan: teks(d.pesan, 3000) };
+    if (!s.nama || !s.pesan) return { salah: 'Isi nama dan pesannya.' };
+    if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(s.email)) return { salah: 'Alamat emailnya belum benar.' };
+    if (SURAT.length >= 500) return { salah: 'Pesannya belum bisa diterima. Hubungi kami lewat WhatsApp.' };
+    SURAT.push({ id: 's-' + idBaru(), ...s, w: new Date().toISOString(), dibaca: false }); return { salah: '' };
+  }
+  return { jalankan, minta, surat, KUNCI_RENTAL };
 })();

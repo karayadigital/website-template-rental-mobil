@@ -2,6 +2,8 @@
 // Versi contoh menyimpan di peramban ini saja. Kalau servernya aktif, data.js sudah berisi data terbaru dari server dan KEADAAN (keadaan.js) terisi.
 const SERVER = typeof KEADAAN !== 'undefined' && !!KEADAAN;
 const BOOKING = [];
+// Pesan dari formulir Kontak. Hanya terisi kalau servernya aktif.
+const SURAT = [];
 // Jenis kendaraan yang bisa disewakan. kata dan en dipakai di tulisan website kalau armadanya hanya satu jenis.
 const JENIS = {
   mobil: { nama: 'Mobil', kata: 'mobil', en: ['car', 'cars'] },
@@ -23,7 +25,7 @@ const Simpanan = {
   pasang(d) {
     Object.assign(RENTAL, d.rental);
     for (const m of d.mobil || []) { const awal = MOBIL.find(x => x.id === m.id)?.units; if (!m.units && awal?.length === m.unit) m.units = awal; }
-    for (const [wadah, isi] of [[MOBIL, d.mobil], [PELANGGAN, d.pelanggan], [BOOKING, d.booking]]) if (Array.isArray(isi)) wadah.splice(0, wadah.length, ...isi);
+    for (const [wadah, isi] of [[MOBIL, d.mobil], [PELANGGAN, d.pelanggan], [BOOKING, d.booking], [SURAT, d.surat]]) if (Array.isArray(isi)) wadah.splice(0, wadah.length, ...isi);
     MOBIL.forEach(rapikanMobil); BOOKING.forEach(rapikan); rapikanUnit(); if (!SERVER) batalLewat();
     if (RENTAL.rekening) { RENTAL.norek ||= RENTAL.rekening; delete RENTAL.rekening; }
     delete RENTAL.dpJam;

@@ -45,7 +45,7 @@
   const ambil = id => BOOKING.find(b => b.id === id);
   const urut = d => d.sort((a, b) => a.mulai.localeCompare(b.mulai));
   const cap = b => `<span class="status s-${(['masuk', 'jadi'].includes(b.status) && b.mulai < Kini()) || (b.status === 'jalan' && kembali(b) < Kini()) ? 'awas' : b.status}">${Aturan.namaStatus(b)}</span>`;
-  const jam = ms => new Date(ms).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const jam = ms => new Date(ms).toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: RENTAL.zona || 'Asia/Jakarta' });
   const sisaWaktu = b => { const n = Math.max(1, Math.ceil((b.batas - Date.now()) / 6e4)); return `dalam ${n >= 60 ? Math.floor(n / 60) + ' jam ' : ''}${n % 60 ? n % 60 + ' menit' : ''}`.trim(); };
   const masa = b => `${tgl(b.mulai)} sampai ${tgl(b.balik || kembali(b))} (${b.hari} hari)`;
   const servis = b => b.status === 'servis' || b.servis;
@@ -229,6 +229,8 @@
     }],
     mobil: ['Armada', 'M3 16v-4l3-6h12l3 6v4zM3 12h18M6 16v3M18 16v3', () => kepala('Armada', `${MOBIL.length} kendaraan di katalog, total ${MOBIL.reduce((a, m) => a + m.units.length, 0)} unit`, MOBIL.length ? '<button type="button" class="utama" data-mobil-baru>Tambah kendaraan</button>' : '')
       + (MOBIL.length ? `<ul class="mobil">${MOBIL.map(m => `<li><div class="foto${m.sembunyi ? ' tersembunyi' : ''}">${m.fotoKatalog || m.foto ? `<img src="${aman(m.fotoKatalog || m.foto)}" alt="" loading="lazy">` : gambarMobil(m)}${m.sembunyi ? '<span class="cap">Disembunyikan</span>' : m.unggulan ? '<span class="cap">Di beranda</span>' : ''}</div><div class="data"><h3>${aman(judul(m))}</h3><p>${rp(m.harga)} per hari</p><p>${JENIS[jenisnya(m)].nama}, ${m.units.length} unit</p><p>${aman(m.units.map(u => namaUnit(m, u)).join(', '))}</p></div><div class="tombol"><button type="button" class="biasa" data-mobil="${aman(m.id)}">Ubah</button><button type="button" class="biasa" data-sembunyi="${aman(m.id)}">${m.sembunyi ? 'Tampilkan' : 'Sembunyikan'}</button></div></li>`).join('')}</ul>` : belumAda)],
+    surat: ['Pesan', 'M4 6h16v12H4zM4 7l8 6 8-6', () => kepala('Pesan', 'Dari formulir di halaman Kontak.')
+      + `<section class="blok">${SURAT.length ? `<ul class="surat">${[...SURAT].reverse().map(s => `<li${s.dibaca ? '' : ' class="baru"'}><div><b>${aman(s.nama)}</b>${s.instansi ? `, ${aman(s.instansi)}` : ''}<p>${aman(s.perlu)}, ${jam(s.w)}</p><p>${aman(s.email)}${s.telp ? `, ${aman(s.telp)}` : ''}</p></div><p class="isi">${aman(s.pesan)}</p><div class="tombol"><a class="utama" href="mailto:${encodeURIComponent(s.email)}?subject=${encodeURIComponent(`${s.perlu}, ${RENTAL.nama}`)}">Balas lewat email</a><button type="button" class="biasa" data-baca="${aman(s.id)}">${s.dibaca ? 'Tandai belum dibaca' : 'Tandai sudah dibaca'}</button><button type="button" class="bahaya" data-hapus-surat="${aman(s.id)}">Hapus</button></div></li>`).join('')}</ul>` : '<p class="kosong">Belum ada pesan.</p>'}</section>`],
     pelanggan: ['Logo', 'M4 20c0-4 3-6 6-6s6 2 6 6M10 11a4 4 0 100-8 4 4 0 000 8zM16 4a4 4 0 010 7M17 14c2 1 3 3 3 6', () => kepala('Logo pelanggan', 'Tampil bergerak di beranda.')
       + `<section class="blok"><div class="unggah"><b>Pilih atau tarik logo ke sini</b><p>Bisa beberapa sekaligus. Latar polos dibuang, lalu warna dan ukurannya disamakan otomatis.</p><input type="file" id="unggahLogo" accept="image/*" multiple aria-label="Pilih logo pelanggan"></div>
       <p class="kecil" style="margin-top:12px">Pakai hanya logo pelanggan yang sudah memberi izin. Paling bagus logo berlatar transparan atau putih, lebar minimal 300 piksel.</p><div id="salahLogo"></div>
@@ -326,9 +328,9 @@ ${SERVER ? '' : `<section class="blok" style="margin-top:28px"><h2>Isi template<
   // ---------- tampil ----------
   const kini = () => HALAMAN[location.hash.slice(1)] ? location.hash.slice(1) : 'hari-ini';
   function tampil() {
-    const h = kini(), n = permintaan().length;
+    const h = kini(), n = permintaan().length, belum = SURAT.filter(s => !s.dibaca).length;
     $('logo').innerHTML = $('logoMasuk').innerHTML = lambang();
-    $('menu').innerHTML = Object.entries(HALAMAN).filter(([k]) => perluJadwal() || !['hari-ini', 'booking', 'jadwal'].includes(k)).map(([k, [nama, ikon]]) => `<a href="#${k}"${k === h ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ikon}"/></svg>${nama}${k === 'booking' && n ? `<b aria-label="${n} permintaan baru">${n}</b>` : ''}</a>`).join('');
+    $('menu').innerHTML = Object.entries(HALAMAN).filter(([k]) => (k !== 'surat' || SERVER) && (perluJadwal() || !['hari-ini', 'booking', 'jadwal'].includes(k))).map(([k, [nama, ikon]]) => `<a href="#${k}"${k === h ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ikon}"/></svg>${nama}${k === 'booking' && n ? `<b aria-label="${n} permintaan baru">${n}</b>` : ''}${k === 'surat' && belum ? `<b aria-label="${belum} pesan belum dibaca">${belum}</b>` : ''}</a>`).join('');
     if (!perluJadwal() && ['hari-ini', 'booking', 'jadwal'].includes(h)) { history.replaceState(null, '', '#mobil'); return tampil(); }
     document.title = `${n ? `(${n}) ` : ''}Panel ${RENTAL.nama}`;
     $('daya').ariaChecked = pakaiBooking();
@@ -380,6 +382,8 @@ ${SERVER ? '' : `<section class="blok" style="margin-top:28px"><h2>Isi template<
     if (d.mobil) isiMobil(cari(d.mobil));
     if (d.aksi) tindak(d.id, d.aksi); else if (d.booking) detail(d.booking);
     if (d.sembunyi) { const s = cari(d.sembunyi).sembunyi; langsung(['sembunyi', { id: d.sembunyi, sembunyi: !s }], s ? 'Kendaraan tampil lagi di website.' : 'Kendaraan disembunyikan dari website.'); }
+    if (d.baca) { const s = SURAT.find(s => s.id === d.baca); langsung(['bacaSurat', { id: d.baca, dibaca: !s.dibaca }], s.dibaca ? 'Ditandai belum dibaca.' : 'Ditandai sudah dibaca.'); }
+    if (d.hapusSurat) yakin('Hapus pesan ini?', 'Pesan yang dihapus tidak bisa dikembalikan.', 'Hapus pesan', () => langsung(['hapusSurat', { id: d.hapusSurat }], 'Pesan dihapus.'));
     if (d.hapusLogo) langsung(['hapusLogo', { i: +d.hapusLogo, nama: PELANGGAN[d.hapusLogo].nama }], 'Logo dihapus.');
   });
   addEventListener('hashchange', () => { if (kotak.open) kotak.close(); tampil(); scrollTo(0, 0); $('isi').focus({ preventScroll: true }); });

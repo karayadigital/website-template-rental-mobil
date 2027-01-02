@@ -2,7 +2,7 @@
 
 Company profile empat halaman (beranda, armada, layanan, kontak) dengan katalog mobil yang bisa digeser dan booking lewat WhatsApp. HTML, CSS, dan JavaScript biasa. Buka `index.html` di browser.
 
-Menu, footer, pilihan bahasa, dan detail mobil dibuat sekali di `situs.js` untuk semua halaman. Formulir kontak membuka aplikasi email pengunjung; supaya terkirim langsung perlu layanan kecil di server.
+Menu, footer, pilihan bahasa, dan detail mobil dibuat sekali di `situs.js` untuk semua halaman. Formulir kontak masuk ke menu Pesan di panel kalau servernya aktif. Tanpa server, formulirnya membuka aplikasi email pengunjung.
 
 ## Membuat website untuk rental baru
 

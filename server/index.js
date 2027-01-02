@@ -25,6 +25,7 @@ export class RentalData extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS data (kunci TEXT PRIMARY KEY, isi TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS booking (id TEXT PRIMARY KEY, isi TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS surat (id TEXT PRIMARY KEY, isi TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS gambar (sidik TEXT PRIMARY KEY, tipe TEXT NOT NULL, isi BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS sesi (sidik TEXT PRIMARY KEY, sandi TEXT NOT NULL, sampai INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS batas (kunci TEXT PRIMARY KEY, n INTEGER NOT NULL, sampai INTEGER NOT NULL);`);
@@ -36,21 +37,24 @@ export class RentalData extends DurableObject {
     this.r = inti();
     this.awal = structuredClone(this.r.RENTAL);
     const data = Object.fromEntries(this.sql.exec('SELECT kunci, isi FROM data').toArray().map(x => [x.kunci, x.isi]));
-    const booking = this.sql.exec('SELECT id, isi FROM booking').toArray();
-    this.tersimpan = { data, booking: new Map(booking.map(x => [x.id, x.isi])) };
+    const [booking, surat] = ['booking', 'surat'].map(t => this.sql.exec(`SELECT id, isi FROM ${t}`).toArray());
+    this.tersimpan = { data, booking: new Map(booking.map(x => [x.id, x.isi])), surat: new Map(surat.map(x => [x.id, x.isi])) };
     Object.assign(this.r.RENTAL, JSON.parse(data.rental || '{}'));
     for (const [k, w] of [['mobil', this.r.MOBIL], ['pelanggan', this.r.PELANGGAN]]) if (data[k]) w.splice(0, w.length, ...JSON.parse(data[k]));
     this.r.MOBIL.forEach(this.r.rapikanMobil);
     this.r.BOOKING.push(...booking.map(x => JSON.parse(x.isi)));
+    this.r.SURAT.push(...surat.map(x => JSON.parse(x.isi)).sort((a, b) => a.w.localeCompare(b.w)));
     this.versi = crypto.randomUUID();
   }
   // Hanya baris yang berubah yang ditulis. Isi rental yang sama dengan data.js tidak disimpan, jadi data.js masih bisa mengubahnya.
   async simpan() {
-    const { RENTAL, MOBIL, PELANGGAN, BOOKING, Perintah } = this.r, { data, booking } = this.tersimpan;
+    const { RENTAL, MOBIL, PELANGGAN, BOOKING, SURAT, Perintah } = this.r, { data, booking, surat } = this.tersimpan;
     const rental = Object.fromEntries(Perintah.KUNCI_RENTAL.filter(k => RENTAL[k] !== this.awal[k]).map(k => [k, RENTAL[k]]));
     this.ctx.storage.transactionSync(() => {
       for (const [k, v] of Object.entries({ rental, mobil: MOBIL, pelanggan: PELANGGAN })) { const s = JSON.stringify(v); if (data[k] !== s) { this.sql.exec('INSERT OR REPLACE INTO data VALUES (?, ?)', k, s); data[k] = s; } }
       for (const b of BOOKING) { const s = JSON.stringify(b); if (booking.get(b.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO booking VALUES (?, ?)', b.id, s); booking.set(b.id, s); } }
+      for (const x of SURAT) { const s = JSON.stringify(x); if (surat.get(x.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO surat VALUES (?, ?)', x.id, s); surat.set(x.id, s); } }
+      for (const id of [...surat.keys()]) if (!SURAT.some(x => x.id === id)) { this.sql.exec('DELETE FROM surat WHERE id = ?', id); surat.delete(id); }
       const dipakai = new Set([RENTAL.logo, ...MOBIL.flatMap(m => [m.foto, m.fotoKatalog]), ...PELANGGAN.map(p => p.logo)]);
       for (const { sidik: s } of this.sql.exec('SELECT sidik FROM gambar').toArray()) if (!dipakai.has('unggahan/' + s)) this.sql.exec('DELETE FROM gambar WHERE sidik = ?', s);
     });
@@ -72,8 +76,8 @@ export class RentalData extends DurableObject {
     return Object.entries({ RENTAL: rental, SUASANA, LATAR, PELANGGAN: pelanggan, TUJUAN, LAYANAN, TANYA, MOBIL: mobil }).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n');
   }
   panel() {
-    const { RENTAL, MOBIL, PELANGGAN, BOOKING } = this.r;
-    return { versi: this.versi, keadaan: { rental: RENTAL, mobil: MOBIL, pelanggan: PELANGGAN, booking: BOOKING.map(({ kunci, ...b }) => b) } };
+    const { RENTAL, MOBIL, PELANGGAN, BOOKING, SURAT } = this.r;
+    return { versi: this.versi, keadaan: { rental: RENTAL, mobil: MOBIL, pelanggan: PELANGGAN, booking: BOOKING.map(({ kunci, ...b }) => b), surat: SURAT } };
   }
 
   // ---------- masuk dan pembatas ----------
@@ -138,7 +142,7 @@ export class RentalData extends DurableObject {
     }
 
     // Kiriman dari luar panel dibuat kecil.
-    const mentah = await req.text(); if (mentah.length > 4000) return json({ salah: 'Kirimannya terlalu besar.' }, 413);
+    const mentah = await req.text(); if (mentah.length > 12000) return json({ salah: 'Kirimannya terlalu besar.' }, 413);
     let d; try { d = JSON.parse(mentah); } catch {} if (!d || typeof d !== 'object') return json({ salah: 'Kirimannya tidak terbaca.' }, 400);
 
     if (jalur === '/api/masuk') {
@@ -153,6 +157,12 @@ export class RentalData extends DurableObject {
     if (jalur === '/api/keluar') {
       const s = await this.sudahMasuk(req); if (s) this.sql.exec('DELETE FROM sesi WHERE sidik = ?', s);
       return json({ salah: '' }, 200, { 'Set-Cookie': `${KUKI}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
+    }
+    if (jalur === '/api/pesan') {
+      if (this.habis('pesan:' + ip, 10)) return json({ salah: 'Terlalu banyak pesan. Coba lagi nanti, atau hubungi kami lewat WhatsApp.' }, 429);
+      this.hitung('pesan:' + ip, 36e5);
+      const h = this.r.Perintah.surat(d); if (h.salah) return json(h, 409);
+      await this.simpan(); return json({ salah: '' });
     }
     if (jalur === '/api/permintaan') {
       // Batasnya longgar karena banyak pengguna internet HP berbagi satu alamat IP.

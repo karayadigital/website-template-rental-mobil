@@ -79,6 +79,15 @@ test('foto baru, sembunyikan kendaraan, dan matikan booking terlihat di website'
   await perintah('rental', { booking: true });
 });
 
+test('pesan dari formulir Kontak masuk ke panel', async () => {
+  const pesan = x => json(kirim('/api/pesan', { nama: 'Rina', email: 'rina@contoh.id', perlu: 'Kerja sama', pesan: 'Halo', ...x }, { Cookie: '' }));
+  assert.match((await pesan({ email: 'salah' })).salah, /email/); assert.match((await pesan({ pesan: '' })).salah, /pesannya/); assert.equal((await pesan()).salah, '');
+  const ambil = async () => (await json(fetch(A + '/api/panel', { headers: { Cookie: kuki } }))).keadaan.surat, s = (await ambil())[0];
+  assert.equal(s.nama, 'Rina'); assert.ok(!(await (await fetch(A + '/data.js')).text()).includes('Rina'));
+  await perintah('bacaSurat', { id: s.id, dibaca: true }); assert.equal((await ambil())[0].dibaca, true);
+  await perintah('hapusSurat', { id: s.id }); assert.equal((await ambil()).length, 0);
+});
+
 test('satu nomor tidak bisa membanjiri, tebak sandi dibatasi, dan keluar mematikan sesi', async () => {
   let n = 0; for (let i = 0; i < 7; i++) if ((await minta({ telp: '081377776666' })).salah === '') n++; assert.equal(n, 5);
   let s; for (let i = 0; i < 9; i++) s = (await kirim('/api/masuk', { sandi: 'x' + i })).status; assert.equal(s, 429);
