@@ -29,6 +29,10 @@ const RENTAL = {
   peta: 'https://www.google.com/maps/place/Karaya+Digital/@-6.2464719,106.6832894,17z/data=!4m6!3m5!1s0x2e69fb301d92ef97:0xc5d896c64448f065!8m2!3d-6.2464719!4d106.6832894',
   instagram: '', // tanpa @
   jam: 'Buka 24 jam',
+  zona: 'Asia/Jakarta', // zona waktu rental: Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura
+  // Bagian Tentang di beranda, bisa diubah dari panel. Baris kosong memisahkan paragraf. Kalau dikosongkan, bagiannya tidak tampil.
+  profil: 'Karsa Rental menyewakan mobil, motor, bus, dan pickup di Tangerang Selatan, harian maupun bulanan. Bisa lepas kunci atau dengan sopir.\n\nSetiap kendaraan dicek bersama penyewa sebelum jalan dan saat kembali, jadi kondisinya sama-sama jelas. Kendaraan terkunci untuk kamu setelah DP dikonfirmasi.',
+  fotoProfil: '', // foto kantor atau garasi, diunggah dari panel
   tentang: 'Sewa mobil harian dan bulanan untuk keluarga, perjalanan kantor, dan rombongan.',
 };
 
@@ -113,7 +117,7 @@ const TANYA = [
   { t: 'Boleh dipakai ke luar kota?', j: 'Boleh. Sebutkan tujuannya saat memesan supaya admin menyiapkan mobil yang sesuai.' },
 ];
 
-// units: tiap unit dengan plat, warna, dan catatannya. Plat contoh diawali 0 supaya bukan plat asli. unggulan: tampil di beranda (paling banyak tiga). sembunyi: tidak tampil di website.
+// units: tiap unit dengan plat, warna, dan catatannya. Plat contoh diawali 0 supaya bukan plat asli. unggulan: tampil di beranda (paling banyak tiga, yang baru dicentang menggantikan yang paling lama). sembunyi: tidak tampil di website.
 // harga: rupiah per hari, belum termasuk sopir.
 // transmisi: isi satu atau dua, ['Matic'] atau ['Manual', 'Matic'].
 // wajibSopir: true kalau mobil tidak disewakan lepas kunci.

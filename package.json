@@ -1,0 +1,13 @@
+{
+  "name": "template-rental",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "coba": "wrangler dev",
+    "tes": "node --test tes/*.test.mjs",
+    "pasang": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

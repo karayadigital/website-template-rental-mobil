@@ -1,4 +1,4 @@
-// Aturan sistem booking: siapa boleh pindah ke status apa, dan syaratnya. Hanya dipakai panel.
+// Aturan sistem booking: siapa boleh pindah ke status apa, dan syaratnya. Dipakai panel, website, dan server.
 // Aturan.jalankan(id, aksi, data) mengembalikan '' kalau berhasil, atau alasan kenapa ditolak.
 const Aturan = (() => {
   const kini = Tanggal.hariIni, cari = id => MOBIL.find(m => m.id === id), ambil = id => BOOKING.find(b => b.id === id);
@@ -102,7 +102,8 @@ const Aturan = (() => {
     BOOKING.push(b); d.id = b.id; return '';
   }
   function jalankan(id, aksi, d = {}) {
-    const b = ambil(id), a = AKSI[aksi];
+    const b = ambil(id), a = Object.hasOwn(AKSI, aksi) && AKSI[aksi];
+    if (!a) return 'Tindakan tidak dikenal.';
     if (!b) return 'Booking ini sudah tidak ada.';
     if (!a.dari.includes(b.status)) return `Tidak bisa, karena statusnya sekarang ${namaStatus(b)}.`;
     const salah = a.cek(b, d);
@@ -122,5 +123,5 @@ const Aturan = (() => {
   };
   const cekHapus = id => { const n = aktifMobil(id).length; return n ? `Masih ada ${n} booking atau servis yang aktif untuk kendaraan ini. Selesaikan atau batalkan dulu. Kalau cuma mau berhenti menerima booking baru, pakai Sembunyikan.` : ''; };
 
-  return { dpNya, STATUS, aktif, diLuar, namaStatus, sisaBayar, nomor, buat, jalankan, aktifMobil, plat, cekUnits, cekHapus, cekJadwal, bisa: (b, aksi) => AKSI[aksi].dari.includes(b.status) && (aksi !== 'aktifkan' || !!b.otomatis) };
+  return { cekTanggal, dpNya, STATUS, aktif, diLuar, namaStatus, sisaBayar, nomor, buat, jalankan, aktifMobil, plat, cekUnits, cekHapus, cekJadwal, bisa: (b, aksi) => AKSI[aksi].dari.includes(b.status) && (aksi !== 'aktifkan' || !!b.otomatis) };
 })();

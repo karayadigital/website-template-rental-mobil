@@ -33,6 +33,7 @@
     <label for="keperluan" class="penuh">Keperluan<select id="keperluan" name="keperluan"><option>Permintaan penawaran</option><option>Sewa untuk perusahaan</option><option>Kerja sama</option><option>Masukan dan keluhan</option><option>Lainnya</option></select></label>
     <label for="pesan" class="penuh">Pesan<textarea id="pesan" name="pesan" rows="6" required></textarea></label>
     <button class="utama">Kirim email</button>
+    <p class="galat penuh" id="gSurat" role="alert" hidden></p>
     <div id="hasil" class="penuh" tabindex="-1" hidden><p>Aplikasi email kamu akan terbuka dengan pesan yang sudah terisi. Tekan kirim di sana. Kalau tidak terbuka, salin pesannya dan kirim ke <b></b>.</p><button type="button" class="garisan" id="salin">Salin pesan</button></div>
   </form>
   <aside><h2 id="kPT"></h2><dl><div><dt>Email</dt><dd><a id="kEmail"></a></dd></div><div><dt>Alamat</dt><dd id="kAlamat"></dd></div><div><dt>Jam buka</dt><dd id="kJam"></dd></div></dl><a class="garisan" id="bukaPeta" target="_blank" rel="noopener">Buka rute di Google Maps</a></aside>
@@ -40,6 +41,7 @@
 <div id="peta"><div class="kartuPeta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500a2.500 2.500 0 110-5 2.500 2.500 0 010 5z"/></svg><p id="petaAlamat"></p><a class="utama gelap" id="bukaPeta2" target="_blank" rel="noopener">Buka di Google Maps</a></div></div>
 <div id="kaki"></div>
 <script src="data.js"></script>
+<script src="keadaan.js"></script>
 <script src="simpanan.js"></script>
 <script src="bahasa.js"></script>
 <script src="gambar.js"></script>

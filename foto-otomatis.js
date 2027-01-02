@@ -156,5 +156,11 @@ const FotoOtomatis = (() => {
     f.imageSmoothingQuality = 'high'; f.drawImage(c, q.x, q.y, q.w, q.h, 0, (96 - q.h * z) / 2, q.w * z, q.h * z);
     return o.toDataURL('image/png');
   }
-  return { siapkan, hasil, logo, buka };
+  // Foto biasa tanpa diedit, hanya diperkecil.
+  async function kecilkan(file, maks = 1400) {
+    const i = await buka(file), k = Math.min(1, maks / Math.max(i.naturalWidth, i.naturalHeight)), c = kanvas(i.naturalWidth * k, i.naturalHeight * k);
+    lukis(c).imageSmoothingQuality = 'high'; lukis(c).drawImage(i, 0, 0, c.width, c.height);
+    const u = jadiUrl(c); return u.startsWith('data:image/webp') ? u : c.toDataURL('image/jpeg', .85); // Safari belum bisa membuat WebP
+  }
+  return { kecilkan, siapkan, hasil, logo, buka };
 })();

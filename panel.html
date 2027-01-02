@@ -14,18 +14,25 @@
 <main id="masuk" class="masuk">
   <div class="kotakMasuk"><div class="logo" id="logoMasuk"></div><h1>Masuk ke panel</h1>
     <p>Atur kendaraan, jadwal booking, dan isi website dari sini.</p>
+    <form id="formMasuk" hidden><input type="text" name="username" value="admin" autocomplete="username" hidden><label for="sandi">Kata sandi<input type="password" id="sandi" autocomplete="current-password" required></label><p class="salah" id="salahMasuk" role="alert" hidden></p><button class="utama">Masuk</button></form>
     <button type="button" class="utama" id="tombolMasuk">Buka panel contoh</button>
-    <p class="kecil">Ini versi contoh. Isinya hanya tersimpan di perangkat ini, dan login akun dipasang bersama servernya.</p></div>
+    <p class="kecil" id="ketContoh">Ini versi contoh. Isinya hanya tersimpan di perangkat ini, dan loginnya aktif setelah servernya dipasang.</p></div>
 </main>
 <div id="panel" class="panel" hidden>
-  <aside><div class="logo" id="logo"></div><nav id="menu" aria-label="Menu panel"></nav><button type="button" class="daya" id="daya" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.500a8 8 0 1010 0"/></svg><span>Sistem booking<small></small></span><i></i></button><a class="lihatWeb" href="index.html">Lihat website</a></aside>
+  <div class="bar"><button type="button" id="bukaMenu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="tandaMenu" hidden></i></button><div class="logo" id="logoAtas"></div></div>
+  <div id="tirai"></div>
+  <aside><div class="logo" id="logo"></div><nav id="menu" aria-label="Menu panel"></nav>
+    <div class="asideBawah"><button type="button" class="daya" id="daya" role="switch"><span>Terima booking online<small></small></span><i></i></button><div><a class="lihatWeb" href="index.html" target="_blank">Lihat website</a><button type="button" class="lihatWeb" id="keluar" hidden>Keluar</button></div></div></aside>
   <main id="isi" tabindex="-1"></main>
 </div>
 <dialog id="kotak" aria-labelledby="judulKotak"></dialog>
 <div id="kabar" role="status"></div>
 <script src="data.js"></script>
+<script src="keadaan.js"></script>
 <script src="simpanan.js"></script>
 <script src="aturan.js"></script>
+<script src="perintah.js"></script>
+<script src="contoh.js"></script>
 <script src="gambar.js"></script>
 <script src="foto-otomatis.js"></script>
 <script src="panel.js"></script>

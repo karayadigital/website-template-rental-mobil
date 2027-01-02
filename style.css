@@ -403,7 +403,7 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
 #pRingkas div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px}#pRingkas dt{color:var(--redup)}#pRingkas dd::first-letter{text-transform:uppercase}#pRingkas dd{margin:0;font-weight:600}
 #formPesan label{font-size:15px;font-weight:500}
 #formPesan input{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:1px solid #a9b4c0;border-radius:10px;background:var(--putih);font:inherit;font-size:16px;font-weight:400}
-#formPesan .galat{margin-top:-8px;color:#a5281b;font-size:15px}
+#formPesan .galat{margin-top:-8px;color:#a5281b;font-size:15px}#gSurat{color:#a5281b}
 #formPesan .utama{width:100%;text-align:center}#formPesan small{color:var(--redup);font-size:14px}
 #pesan .tutup{right:16px;top:16px;background:var(--abu)}
 #pSelesai p{padding-right:40px}
@@ -412,3 +412,9 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
 @media(max-width:760px){.dLatar{display:none}}
 #sewa select{text-overflow:ellipsis}
 
+
+/* Tentang perusahaan, isinya dari panel. */
+#tentang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 72px;align-items:center;padding-bottom:0}
+#tIsi{max-width:66ch;margin-top:22px;font-size:18px;line-height:1.65}#tIsi p+p{margin-top:16px}
+#tFakta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 32px;margin:32px 0 0;padding-top:24px;border-top:1px solid var(--garis)}#tFakta dt{color:var(--redup);font-size:15px}#tFakta dd{margin:2px 0 0;font-weight:500}
+#tFoto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}

@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "karsa-rental",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node alat/bangun.mjs" },
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/keadaan.js", "/data.js", "/unggahan/*"] },
+  "durable_objects": { "bindings": [{ "name": "RENTAL_DATA", "class_name": "RentalData" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RentalData"] }]
+}
