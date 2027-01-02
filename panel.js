@@ -10,7 +10,8 @@
   const Kini = Tanggal.hariIni;
 
   let waktuKabar;
-  const kabar = s => { $('kabar').textContent = s; $('kabar').classList.add('ada'); clearTimeout(waktuKabar); waktuKabar = setTimeout(() => $('kabar').classList.remove('ada'), 3200); };
+  // Kabar dipindah ke dalam kotak isian selama kotaknya terbuka, karena yang di luar tertutup kotak itu.
+  const elKabar = $('kabar'), kabar = s => { (kotak.open ? kotak : document.body).append(elKabar); elKabar.textContent = s; elKabar.classList.add('ada'); clearTimeout(waktuKabar); waktuKabar = setTimeout(() => elKabar.classList.remove('ada'), 3200); };
   // ---------- simpan ----------
   // Tiap perubahan berupa [nama, data] yang dijalankan perintah.js: di server kalau servernya aktif, atau di peramban ini untuk versi contoh.
   // Hasil: { ok, salah, id }.
@@ -39,6 +40,9 @@
   // ---------- kotak isian ----------
   const buka = (j, isi, bawah) => { kotak.innerHTML = `<form><div class="atas"><h2 id="judulKotak">${j}</h2><button type="button" data-tutup aria-label="Tutup">×</button></div>${isi}<div class="bawah">${bawah}</div></form>`; if (!kotak.open) kotak.showModal(); kotak.scrollTop = 0; return kotak.firstChild; };
   kotak.addEventListener('click', e => { if (e.target.closest('[data-tutup]')) return kotak.close(); const d = e.target.closest('button')?.dataset; if (d?.aksi) tindak(d.id, d.aksi); else if (d?.booking) detail(d.booking); });
+  kotak.addEventListener('close', () => document.body.append(elKabar));
+  // Isian yang salah di bagian terlipat dibuka dulu. Kalau tidak, tombol simpan diam tanpa alasan.
+  kotak.addEventListener('invalid', e => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
   const yakin = (j, teks, tombol, jalan) => { buka(j, `<p>${teks}</p>`, `<button type="button" class="biasa" data-tutup>Batal</button><button class="utama">${tombol}</button>`).onsubmit = e => { e.preventDefault(); kotak.close(); jalan(); }; };
 
   // ---------- booking ----------
@@ -313,7 +317,8 @@ ${SERVER ? '' : `<section class="blok" style="margin-top:28px"><h2>Isi template<
       e.preventDefault(); if (tombol.disabled) return;
       const v = id => $('m-' + id).value.trim(), a = id => +v(id) || undefined;
       if (!ada && !foto.foto) { $('hasilFoto').innerHTML = '<p class="salah" role="alert" style="margin-top:12px">Pilih foto kendaraannya dulu.</p>'; $('fotoMobil').focus(); return; }
-      if ($('m-unggulan').checked && MOBIL.filter(x => x.unggulan && x.id !== m.id).length >= 3) { kabar('Sudah ada tiga kendaraan di beranda. Lepas salah satu dulu.'); return; }
+      const diBeranda = MOBIL.filter(x => x.unggulan && x.id !== m.id);
+      if ($('m-unggulan').checked && diBeranda.length >= 3) return galatMobil(`Beranda sudah berisi tiga kendaraan: ${diBeranda.map(judul).join(', ')}. Hapus centang Tampilkan di beranda di sini, atau di salah satu kendaraan itu.`);
       const uk = [a('panjang'), a('lebar'), a('tinggi')];
       const data = { merek: v('merek'), nama: v('nama'), harga: +v('harga'), units: [...$('units').children].map(x => ({ id: x.dataset.unit, ...Object.fromEntries([...x.querySelectorAll('input')].map(y => [y.dataset.k, y.dataset.k === 'plat' ? y.value.trim().toUpperCase() : y.value.trim()])) })), jenis: jenis(), kursi: jenis() === 'motor' ? 2 : +v('kursi') || 2, koper: +v('koper') || 0, helm: jenis() === 'motor' ? +v('helm') || 0 : undefined, muatan: jenis() === 'truk' ? a('muatan') : undefined, transmisi: v('trans').split(','), bbm: v('bbm'), cocok: v('cocok'), wajibSopir: $('m-sopir').checked && !JENIS[jenis()].tanpaSopir, unggulan: $('m-unggulan').checked, mesin: a('mesin'), tenaga: a('tenaga'), tangki: a('tangki'), ukuran: uk.every(Boolean) ? uk : undefined, ...foto };
       tombol.disabled = true;
