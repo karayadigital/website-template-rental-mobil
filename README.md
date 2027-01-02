@@ -24,7 +24,7 @@ Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di 
 - Ada dua mode. **Contoh**: semua perubahan hanya disimpan di peramban (`localStorage`), tanpa login. **Server**: booking customer masuk ke panel dari perangkat mana pun, dan panel dikunci kata sandi. Mode server aktif begitu rahasia `SANDI_PANEL` diisi (lihat Pasang di Cloudflare).
 - Semua perubahan lewat `perintah.js`, yang dijalankan di peramban pada mode contoh dan di server pada mode server. Jadi aturannya selalu sama.
 - `foto-otomatis.js` membuat foto hero, foto katalog, dan logo seragam di peramban. Modelnya u2netp dari rembg (`mesin/mobil.onnx`) dan dijalankan dengan onnxruntime-web 1.31.1 (MIT). Fitur ini perlu alamat http, jadi tidak jalan kalau `panel.html` dibuka langsung dari folder.
-- Template kosong: panel, Setting, Mulai dari template kosong (mode contoh saja).
+- Template kosong: panel, Pengaturan, Mulai dari template kosong (mode contoh saja).
 
 ### Alur booking
 
@@ -35,6 +35,8 @@ Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di
 Tiap mobil punya daftar `units` (plat, warna, catatan), dan tiap unit punya jadwal sendiri. Website tidak menutup mobil yang unitnya habis: permintaannya tetap masuk supaya admin bisa menawarkan mobil lain. Di mode server, plat, catatan unit, rekening, dan data booking tidak dikirim ke pengunjung. Di mode contoh semua isi `data.js` bisa dibaca siapa saja, jadi jangan isi data asli di sana sebelum server aktif.
 
 Permintaan dari website yang DP-nya tidak dikonfirmasi dalam `batasJam` jam dibatalkan otomatis (`batalLewat`). Booking yang dicatat admin sendiri tidak. Admin bisa mengaktifkan lagi kalau DP ternyata masuk terlambat. Di mode contoh ini terjadi saat website atau panel dibuka. Di server jalan sendiri tepat waktu.
+
+Beranda memuat paling banyak tiga kendaraan. Menyalakan yang keempat otomatis mengeluarkan yang paling lama. Bagian Tentang perusahaan diisi dari panel, Pengaturan; kalau teksnya kosong, bagiannya tidak tampil.
 
 Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa mengubah harga katalog.
 

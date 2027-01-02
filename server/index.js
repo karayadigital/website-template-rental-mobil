@@ -55,7 +55,7 @@ export class RentalData extends DurableObject {
       for (const b of BOOKING) { const s = JSON.stringify(b); if (booking.get(b.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO booking VALUES (?, ?)', b.id, s); booking.set(b.id, s); } }
       for (const x of SURAT) { const s = JSON.stringify(x); if (surat.get(x.id) !== s) { this.sql.exec('INSERT OR REPLACE INTO surat VALUES (?, ?)', x.id, s); surat.set(x.id, s); } }
       for (const id of [...surat.keys()]) if (!SURAT.some(x => x.id === id)) { this.sql.exec('DELETE FROM surat WHERE id = ?', id); surat.delete(id); }
-      const dipakai = new Set([RENTAL.logo, ...MOBIL.flatMap(m => [m.foto, m.fotoKatalog]), ...PELANGGAN.map(p => p.logo)]);
+      const dipakai = new Set([RENTAL.logo, RENTAL.fotoProfil, ...MOBIL.flatMap(m => [m.foto, m.fotoKatalog]), ...PELANGGAN.map(p => p.logo)]);
       for (const { sidik: s } of this.sql.exec('SELECT sidik FROM gambar').toArray()) if (!dipakai.has('unggahan/' + s)) this.sql.exec('DELETE FROM gambar WHERE sidik = ?', s);
     });
     this.versi = crypto.randomUUID();
@@ -104,7 +104,7 @@ export class RentalData extends DurableObject {
       if (isi.length > MAKS_GAMBAR) throw new Error('besar');
       const s = await sidik(isi); gambar.push([s, c[1], isi]); o[k] = 'unggahan/' + s;
     };
-    await satu(d, 'foto'); await satu(d, 'fotoKatalog');
+    await satu(d, 'foto'); await satu(d, 'fotoKatalog'); await satu(d, 'fotoProfil');
     if (Array.isArray(d.logo)) for (const l of d.logo) await satu(l, 'logo'); else await satu(d, 'logo');
     return gambar;
   }
@@ -137,7 +137,7 @@ export class RentalData extends DurableObject {
         if (h.salah) { this.muat(); return json({ salah: h.salah, ...this.panel() }, 409); }
         for (const g of gambar) this.sql.exec('INSERT OR IGNORE INTO gambar VALUES (?, ?, ?)', ...g);
         await this.simpan();
-        return json({ salah: '', id: h.id, ...this.panel() });
+        return json({ salah: '', id: h.id, info: h.info, ...this.panel() });
       } catch (e) { console.error(e); this.muat(); return json({ salah: 'Gagal menyimpan. Periksa isiannya, lalu coba lagi.' }, 400); }
     }
 

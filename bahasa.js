@@ -10,7 +10,7 @@ const INGGRIS = {
   'Sewa {jenis} di {kota}, tinggal geser dan pilih': 'Rent a {jenis} in {kota}, just swipe and choose',
   'Jenis': 'Type', 'Jenis kendaraan': 'Vehicle type', 'Mobil': 'Car', 'Motor': 'Motorbike', 'Bus': 'Bus', 'Truk, pickup': 'Truck, pickup', '{n} helm': '{n} helmets', 'Helm': 'Helmets', 'Muatan maksimal': 'Maximum load',
   'Pilih mobil': 'Choose a car', 'Saring mobil': 'Filter cars', 'Jumlah kursi': 'Number of seats', 'Budget per hari': 'Budget per day',
-  'Kursi': 'Seats', 'Transmisi': 'Transmission', 'Harga': 'Price', 'Sampai {n}': 'Up to {n}', '{n} kursi': '{n} seats', '{n} koper': '{n} bags', '1 koper': '1 bag',
+  'Kursi': 'Seats', 'Transmisi': 'Transmission', 'Harga': 'Price', 'Di bawah {n}': 'Under {n}', '{n} ke atas': '{n} and up', '{a} sampai {z}': '{a} to {z}', 'Listrik': 'Electric', 'Hybrid': 'Hybrid', 'Lainnya': 'Other', '{n} kursi': '{n} seats', '{n} koper': '{n} bags', '1 koper': '1 bag',
   '{n} hari': '{n} days', '1 hari': '1 day', 'per hari': 'per day', ' atau ': ' or ', 'Matic': 'Automatic', 'Manual': 'Manual', 'Bensin': 'Petrol', 'Diesel': 'Diesel',
   'Belum ada mobil yang pas dengan pilihan ini.': 'No car matches these choices yet.', 'Tampilkan semua mobil': 'Show all cars',
   'Geser untuk ganti mobil': 'Swipe to change car', 'Mobil sebelumnya': 'Previous car', 'Mobil berikutnya': 'Next car',
@@ -24,6 +24,8 @@ const INGGRIS = {
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day. Is it available?',
   'Halo {nama}, saya tertarik sewa {mobil}, {harga} per hari dengan sopir. Apakah tersedia?': 'Hello {nama}, I am interested in renting the {mobil}, {harga} per day with a driver. Is it available?',
   // beranda
+  'Tentang {nama}': 'About {nama}', 'Tentang kami': 'About us',
+  'Karsa Rental menyewakan mobil, motor, bus, dan pickup di Tangerang Selatan, harian maupun bulanan. Bisa lepas kunci atau dengan sopir.\n\nSetiap kendaraan dicek bersama penyewa sebelum jalan dan saat kembali, jadi kondisinya sama-sama jelas. Kendaraan terkunci untuk kamu setelah DP dikonfirmasi.': 'Karsa Rental rents out cars, motorbikes, buses and pickups in Tangerang Selatan, by the day or by the month, self-drive or with a driver.\n\nWe check every vehicle with you before you leave and when you return it, so its condition is clear to both sides. The vehicle is reserved for you once your deposit is confirmed.',
   'Layanan kami': 'Our services', 'Lihat semua layanan': 'See all services',
   'DP {n}': 'Deposit {n}', 'DP: {n}': 'Deposit: {n}', 'Nama: {n}': 'Name: {n}', 'Mohon info cara bayar DP-nya.': 'Please tell me how to pay the deposit.',
   'Kirim permintaan booking': 'Send a booking request', 'Nomor WhatsApp': 'WhatsApp number', 'Kirim dan buka WhatsApp': 'Send and open WhatsApp', 'Setelah permintaan terkirim, kamu punya {n} untuk konfirmasi DP. Admin mengecek ketersediaan mobilnya dulu.': 'After sending the request, you have {n} to confirm your deposit. Our admin checks availability first.',

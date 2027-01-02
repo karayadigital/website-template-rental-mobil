@@ -8,10 +8,22 @@ const Perintah = (() => {
   const cari = id => MOBIL.find(m => m.id === id);
   const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  // Isian Setting yang boleh diubah dari panel, dengan panjang maksimalnya. Sisanya (warna, tanda, url) tetap dari data.js.
-  const TEKS = { nama: 60, perusahaan: 80, kota: 60, jam: 60, wa: 20, email: 100, alamat: 250, titik: 60, bank: 40, norek: 40, atasNama: 60, pesanDp: 1200, pesanJadi: 1200 };
+  // Isian Pengaturan yang boleh diubah dari panel, dengan panjang maksimalnya. Sisanya (warna, tanda, url) tetap dari data.js.
+  const TEKS = { nama: 60, perusahaan: 80, kota: 60, jam: 60, wa: 20, email: 100, alamat: 250, titik: 60, bank: 40, norek: 40, atasNama: 60, pesanDp: 1200, pesanJadi: 1200, profil: 2000 };
   const ANGKA = { sopirPerHari: [0, 1e8], dpPersen: [10, 100], batasJam: [1, 72] };
-  const KUNCI_RENTAL = [...Object.keys(TEKS), ...Object.keys(ANGKA), 'booking', 'logo', 'peta'];
+  const KUNCI_RENTAL = [...Object.keys(TEKS), ...Object.keys(ANGKA), 'booking', 'logo', 'fotoProfil', 'peta'];
+
+  // Beranda memuat tiga kendaraan. Yang baru dinyalakan menggantikan yang paling lama, dimulai dari yang sedang disembunyikan.
+  // Mengembalikan kendaraan yang keluar dari beranda.
+  function aturBeranda(x, nyala) {
+    if (!nyala) { x.unggulan = false; delete x.unggulanSejak; return []; }
+    if (x.unggulan) return [];
+    x.unggulan = true; x.unggulanSejak = Date.now();
+    const lain = MOBIL.filter(m => m.unggulan && m !== x).sort((a, b) => !!b.sembunyi - !!a.sembunyi || (a.unggulanSejak || 0) - (b.unggulanSejak || 0)), keluar = lain.slice(0, Math.max(0, lain.length - 2));
+    keluar.forEach(m => { m.unggulan = false; delete m.unggulanSejak; });
+    return keluar;
+  }
+  const kabarBeranda = keluar => keluar.length ? `${keluar.map(m => `${m.merek} ${m.nama}`).join(', ')} keluar dari beranda.` : '';
 
   const DAFTAR = {
     booking: d => Aturan.jalankan(d.id, d.aksi, d.data || {}),
@@ -22,6 +34,7 @@ const Perintah = (() => {
       for (const k in ANGKA) if (k in d) { const n = +d[k], [a, z] = ANGKA[k]; if (!Number.isInteger(n) || n < a || n > z) return `Angka pengaturan harus ${a} sampai ${z}.`; baru[k] = n; }
       if ('booking' in d) baru.booking = !!d.booking;
       if ('logo' in d) { if (!gambarSah(d.logo)) return 'Logonya tidak bisa dipakai.'; baru.logo = d.logo || ''; }
+      if ('fotoProfil' in d) { if (!gambarSah(d.fotoProfil)) return 'Fotonya tidak bisa dipakai.'; baru.fotoProfil = d.fotoProfil || ''; }
       if ('nama' in baru && !baru.nama) return 'Isi nama rental.';
       if (baru.titik && !/^-?[\d.]+,-?[\d.]+$/.test(baru.titik)) return 'Titik peta harus dua angka koordinat, dipisah koma.';
       const titik = baru.titik ?? RENTAL.titik, alamat = baru.alamat ?? RENTAL.alamat;
@@ -35,18 +48,18 @@ const Perintah = (() => {
       if (angka(d.harga) < 1000) return 'Harga per hari minimal Rp1.000.';
       if (!x && !d.foto) return 'Pilih foto kendaraannya dulu.';
       if (!gambarSah(d.foto) || !gambarSah(d.fotoKatalog)) return 'Fotonya tidak bisa dipakai. Pilih foto lain.';
-      if (d.unggulan && MOBIL.filter(m => m.unggulan && m !== x).length >= 3) return 'Sudah ada tiga kendaraan di beranda. Lepas salah satu dulu.';
       const transmisi = ['Manual', 'Matic'].filter(t => [].concat(d.transmisi).includes(t)), ukuran = [0, 1, 2].map(i => angka(d.ukuran?.[i], 30000));
       const units = (Array.isArray(d.units) ? d.units : []).slice(0, 200).map(u => ({ id: teks(u.id, 30) || 'u' + idBaru(), plat: teks(u.plat, 12).toUpperCase(), warna: teks(u.warna, 20), catatan: teks(u.catatan, 120) }));
       if (new Set(units.map(u => u.id)).size < units.length) return 'Ada unit yang tercatat dua kali.';
       const salah = Aturan.cekUnits(d.id, units); if (salah) return salah;
       const isi = { merek: teks(d.merek, 40), nama: teks(d.nama, 60), harga: angka(d.harga), units, jenis, kursi: jenis === 'motor' ? 2 : angka(d.kursi, 70) || 2, koper: angka(d.koper, 70), helm: jenis === 'motor' ? angka(d.helm, 4) : undefined, muatan: jenis === 'truk' ? atauKosong(d.muatan, 60000) : undefined,
-        transmisi: transmisi.length ? transmisi : ['Matic'], bbm: teks(d.bbm, 20), cocok: teks(d.cocok, 90), wajibSopir: !!d.wajibSopir && !tanpa, unggulan: !!d.unggulan, mesin: atauKosong(d.mesin, 30000), tenaga: atauKosong(d.tenaga, 2000), tangki: atauKosong(d.tangki, 2000), ukuran: ukuran.every(Boolean) ? ukuran : undefined, foto: d.foto || undefined, fotoKatalog: d.fotoKatalog || undefined };
-      if (!x) { const id = 'm-' + idBaru(); MOBIL.push({ id, ...isi }); return { id }; }
+        transmisi: transmisi.length ? transmisi : ['Matic'], bbm: teks(d.bbm, 20), cocok: teks(d.cocok, 90), wajibSopir: !!d.wajibSopir && !tanpa, mesin: atauKosong(d.mesin, 30000), tenaga: atauKosong(d.tenaga, 2000), tangki: atauKosong(d.tangki, 2000), ukuran: ukuran.every(Boolean) ? ukuran : undefined, foto: d.foto || undefined, fotoKatalog: d.fotoKatalog || undefined };
+      if (!x) { const m = { id: 'm-' + idBaru(), ...isi }; MOBIL.push(m); return { id: m.id, info: kabarBeranda(aturBeranda(m, d.unggulan)) }; }
       if (isi.foto !== x.foto) isi.kredit = undefined; // kredit foto lama tidak berlaku untuk foto baru
       if (isi.kursi !== x.kursi || jenis !== jenisnya(x)) isi.baris = undefined;
-      Object.assign(x, isi); return { id: x.id };
+      Object.assign(x, isi); return { id: x.id, info: kabarBeranda(aturBeranda(x, d.unggulan)) };
     },
+    beranda(d) { const m = cari(d.id); if (!m) return 'Kendaraan ini sudah dihapus.'; if (d.nyala && m.sembunyi) return 'Kendaraan ini sedang disembunyikan. Tampilkan dulu.'; return { info: kabarBeranda(aturBeranda(m, !!d.nyala)) }; },
     sembunyi(d) { const m = cari(d.id); if (!m) return 'Kendaraan ini sudah dihapus.'; m.sembunyi = !!d.sembunyi; return ''; },
     hapusMobil(d) { const i = MOBIL.findIndex(m => m.id === d.id); if (i < 0) return 'Kendaraan ini sudah dihapus.'; const salah = Aturan.cekHapus(d.id); if (!salah) MOBIL.splice(i, 1); return salah; },
     tambahLogo(d) {

@@ -66,7 +66,7 @@ const kartuMobil = m => `<li><button type="button" class="kartu" data-mobil="${a
   $('kaki').outerHTML = `<footer>
     <div class="ajak berfoto">${latar(LATAR.ajakan)}${kredit(LATAR.ajakan)}<h2>${T('Mobilnya siap. Tinggal tentukan tanggalnya.')}</h2><a class="utama" id="keHero" href="index.html#beranda">${T('Pilih mobil sekarang')}</a></div>
     <div class="kolom">
-      <div><h3>${T('Halaman')}</h3>${tautan}${RENTAL.contoh ? `<a href="panel.html">${T('Panel admin')}</a>` : ''}</div>
+      <div><h3>${T('Halaman')}</h3>${tautan}${RENTAL.profil ? `<a href="index.html#tentang">${T('Tentang kami')}</a>` : ''}${RENTAL.contoh ? `<a href="panel.html">${T('Panel admin')}</a>` : ''}</div>
       <div><h3>${T('Layanan')}</h3>${LAYANAN.map(l => `<a href="layanan.html#${aman(l.id)}">${aman(l.judul)}</a>`).join('')}</div>
       <div><h3>${T('Hubungi kami')}</h3><a href="${tanya}" target="_blank" rel="noopener">WhatsApp ${aman(telp)}</a><a href="mailto:${aman(RENTAL.email)}">${aman(RENTAL.email)}</a>${RENTAL.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(RENTAL.instagram)}" target="_blank" rel="noopener">Instagram @${aman(RENTAL.instagram)}</a>` : ''}<p>${aman(RENTAL.jam)}</p></div>
       <div><h3>${T('Alamat')}</h3><p>${aman(RENTAL.alamat)}</p><a href="${aman(RENTAL.peta)}" target="_blank" rel="noopener">${T('Buka di Google Maps')}</a></div>

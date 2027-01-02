@@ -412,3 +412,9 @@ footer a:hover{color:var(--tinta);text-decoration:underline;text-underline-offse
 @media(max-width:760px){.dLatar{display:none}}
 #sewa select{text-overflow:ellipsis}
 
+
+/* Tentang perusahaan, isinya dari panel. */
+#tentang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 72px;align-items:center;padding-bottom:0}
+#tIsi{max-width:66ch;margin-top:22px;font-size:18px;line-height:1.65}#tIsi p+p{margin-top:16px}
+#tFakta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 32px;margin:32px 0 0;padding-top:24px;border-top:1px solid var(--garis)}#tFakta dt{color:var(--redup);font-size:15px}#tFakta dd{margin:2px 0 0;font-weight:500}
+#tFoto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}

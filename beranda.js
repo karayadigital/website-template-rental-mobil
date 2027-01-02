@@ -1,7 +1,9 @@
 {
   const hariLagi = n => Tanggal.tambah(Tanggal.hariIni(), n);
 
-  const awal = { jenis: '', kursi: '', trans: '', budget: '', mobil: (MOBIL.find(m => m.unggulan) || MOBIL[0])?.id, mulai: hariLagi(1), hari: 1, sopir: '' };
+  // Kendaraan pilihan beranda selalu paling depan, yang terbaru dulu.
+  MOBIL.sort((a, b) => !!b.unggulan - !!a.unggulan || (b.unggulanSejak || 0) - (a.unggulanSejak || 0));
+  const awal = { jenis: '', kursi: '', trans: '', budget: '', mobil: MOBIL[0]?.id, mulai: hariLagi(1), hari: 1, sopir: '' };
   const s = { ...awal };
   // Pilihan customer tetap ada kalau halaman dimuat ulang atau balik dari WhatsApp.
   try { Object.assign(s, JSON.parse(sessionStorage.getItem('sewa2') || '{}')); } catch {}
@@ -26,11 +28,18 @@
   // Pilihan pertama hanya nama saringan saat tertutup. Di daftarnya yang tampil 'Semua'.
   const opsi = (id, kunci, isi, ubah) => {
     $(id).innerHTML = isi.map(([v, t]) => `<option value="${aman(v)}"${v === '' && isi[1][0] === 'semua' ? ' hidden' : ''}>${aman(t)}</option>`).join('');
+    // Pilihan lama yang sudah tidak ada di daftar dibuang, supaya tidak menyaring diam-diam.
+    if (!isi.some(([v]) => String(v) === String(s[kunci]))) s[kunci] = '';
     $(id).value = s[kunci];
     $(id).addEventListener('change', e => { if (e.target.value === 'semua') e.target.value = ''; s[kunci] = e.target.value; ubah(); });
   };
   // ---------- katalog ----------
-  const cocok = m => (!s.jenis || jenisnya(m) === s.jenis) && (!s.kursi || m.kursi === +s.kursi) && (!s.trans || m.transmisi.includes(s.trans)) && (!s.budget || m.harga <= +s.budget);
+  // Rentang harga, jadi kendaraan termahal dan yang baru ditambah selalu punya pilihan sendiri.
+  const BATAS = [0, 200000, 500000, 1000000, 2000000, 5000000, Infinity];
+  const RENTANG = BATAS.slice(0, -1).map((a, i) => [a, BATAS[i + 1]]).filter(([a, z]) => MOBIL.some(m => m.harga >= a && m.harga < z));
+  const namaRentang = ([a, z]) => !a ? T('Di bawah {n}', { n: rp(z) }) : z === Infinity ? T('{n} ke atas', { n: rp(a) }) : T('{a} sampai {z}', { a: rp(a), z: rp(z) });
+  const cocokHarga = m => { const r = RENTANG.find(r => r[0] === +s.budget); return !r || (m.harga >= r[0] && m.harga < r[1]); };
+  const cocok = m => (!s.jenis || jenisnya(m) === s.jenis) && (!s.kursi || (m.kursi === +s.kursi && jenisnya(m) !== 'motor')) && (!s.trans || m.transmisi.includes(s.trans)) && (s.budget === '' || cocokHarga(m));
   function saring() {
     daftar = MOBIL.filter(cocok);
     if (daftar.length && !aktif()) s.mobil = daftar[0].id;
@@ -194,7 +203,13 @@
   // ---------- mulai ----------
   $('judul').textContent = T('Sewa {jenis} di {kota}, tinggal geser dan pilih', { kota: RENTAL.kota, jenis: sebutan(jenisAda.length < 3) });
   $('asal').textContent = T('dari {kota}', RENTAL);
-  const pilihan = MOBIL.filter(m => m.unggulan).concat(MOBIL.filter(m => !m.unggulan)).slice(0, 3);
+  $('tentang').hidden = !RENTAL.profil;
+  $('tJudul').textContent = T('Tentang {nama}', RENTAL);
+  $('tIsi').innerHTML = (RENTAL.profil || '').split(/\n\s*\n/).map(p => `<p>${aman(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
+  $('tFoto').innerHTML = RENTAL.fotoProfil ? `<img src="${aman(RENTAL.fotoProfil)}" alt="${aman(RENTAL.nama)}" loading="lazy" decoding="async">` : '';
+  $('tFoto').hidden = !RENTAL.fotoProfil;
+  $('tFakta').innerHTML = [[T('Perusahaan'), RENTAL.perusahaan], [T('Jam buka'), RENTAL.jam], [T('Alamat'), RENTAL.alamat]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${aman(b)}</dd></div>`).join('');
+  const pilihan = MOBIL.slice(0, 3);
   $('kisi').innerHTML = pilihan.map(kartuMobil).join('');
   $('armada').hidden = !MOBIL.length;
   $('pelanggan').hidden = !PELANGGAN.length;
@@ -241,7 +256,7 @@
   opsi('fJenis', 'jenis', [['', T('Jenis')], ['semua', T('Semua')], ...jenisAda.map(k => [k, namaJenis(k)])], saring);
   opsi('fKursi', 'kursi', [['', T('Kursi')], ['semua', T('Semua')], ...unik(MOBIL.filter(m => jenisnya(m) !== 'motor').map(m => m.kursi)).sort((a, b) => a - b).map(k => [k, J(k, 'kursi')])], saring);
   opsi('fTrans', 'trans', [['', T('Transmisi')], ['semua', T('Semua')], ...unik(MOBIL.flatMap(m => m.transmisi)).sort().reverse().map(t => [t, T(t)])], saring);
-  opsi('fBudget', 'budget', [['', T('Harga')], ['semua', T('Semua')], ...unik(MOBIL.map(m => m.harga)).sort((a, b) => a - b).slice(0, -1).map(h => [h, T('Sampai {n}', { n: rp(h) })])], saring);
+  opsi('fBudget', 'budget', [['', T('Harga')], ['semua', T('Semua')], ...RENTANG.map(r => [r[0], namaRentang(r)])], saring);
   opsi('fSopir', 'sopir', [['', T('Lepas kunci')], ['ya', T('Dengan sopir (+{n})', { n: rp(RENTAL.sopirPerHari) })]], ubahSewa);
   $('mulai').min = hariLagi(0);
   $('mulai').max = hariLagi(365);

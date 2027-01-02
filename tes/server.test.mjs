@@ -79,6 +79,17 @@ test('foto baru, sembunyikan kendaraan, dan matikan booking terlihat di website'
   await perintah('rental', { booking: true });
 });
 
+test('kendaraan baru di beranda menggeser yang paling lama, dan profil perusahaan tampil di website', async () => {
+  const diBeranda = p => p.keadaan.mobil.filter(m => m.unggulan).map(m => m.id);
+  const awal = diBeranda(await json(fetch(A + '/api/panel', { headers: { Cookie: kuki } }))); assert.equal(awal.length, 3);
+  let p = await perintah('beranda', { id: 'brio', nyala: true });
+  assert.equal(p.salah, ''); assert.match(p.info, /keluar dari beranda/); assert.equal(diBeranda(p).length, 3); assert.ok(diBeranda(p).includes('brio')); assert.ok(!diBeranda(p).includes(awal[0]));
+  p = await perintah('beranda', { id: 'xpander', nyala: true }); assert.ok(!diBeranda(p).includes(awal[1])); assert.ok(diBeranda(p).includes('brio'));
+  const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  p = await perintah('rental', { profil: 'Berdiri sejak 2015.', fotoProfil: px }); assert.match(p.keadaan.rental.fotoProfil, /^unggahan\//);
+  assert.ok((await fetch(A + '/' + p.keadaan.rental.fotoProfil)).ok); assert.ok((await (await fetch(A + '/data.js')).text()).includes('Berdiri sejak 2015.'));
+});
+
 test('pesan dari formulir Kontak masuk ke panel', async () => {
   const pesan = x => json(kirim('/api/pesan', { nama: 'Rina', email: 'rina@contoh.id', perlu: 'Kerja sama', pesan: 'Halo', ...x }, { Cookie: '' }));
   assert.match((await pesan({ email: 'salah' })).salah, /email/); assert.match((await pesan({ pesan: '' })).salah, /pesannya/); assert.equal((await pesan()).salah, '');
