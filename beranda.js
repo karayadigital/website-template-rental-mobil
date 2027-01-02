@@ -1,6 +1,5 @@
 {
-  const isoLokal = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const hariLagi = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLokal(d); };
+  const hariLagi = n => Tanggal.tambah(Tanggal.hariIni(), n);
 
   const awal = { jenis: '', kursi: '', trans: '', budget: '', mobil: (MOBIL.find(m => m.unggulan) || MOBIL[0])?.id, mulai: hariLagi(1), hari: 1, sopir: '' };
   const s = { ...awal };
@@ -10,9 +9,11 @@
   // Satu kode untuk satu permintaan. Mobil yang sama memperbarui permintaannya selama belum diproses admin, mobil lain dapat kode baru.
   let milik = [];
   try { milik = JSON.parse(localStorage.getItem('kode-sewa') || '[]'); } catch {}
-  let calon = kodeBaru();
   const permintaanku = m => BOOKING.find(b => b.status === 'masuk' && !b.nego && b.mobil === m.id && milik.includes(b.kode));
-  const kodeUntuk = m => permintaanku(m)?.kode || calon;
+  // Dengan server, yang disimpan di sini kode dan kunci permintaannya, supaya hanya customer ini yang bisa mengubahnya.
+  let punya = [];
+  try { punya = JSON.parse(localStorage.getItem('sewa-server') || '[]'); } catch {}
+  const kodeUntuk = m => (SERVER ? punya.find(x => x.mobil === m.id) : permintaanku(m))?.kode || '';
   if (s.mulai < hariLagi(0)) s.mulai = awal.mulai;
   const simpan = () => { try { sessionStorage.setItem('sewa2', JSON.stringify(s)); } catch {} };
 
@@ -134,7 +135,7 @@
     $('pLanjut').href = pesan;
     $('pRingkas').innerHTML = [...isi, T('DP: {n}', { n: rp(dp) })].map(x => { const i = x.indexOf(': '); return `<div><dt>${aman(x.slice(0, i))}</dt><dd>${aman(x.slice(i + 2))}</dd></div>`; }).join('');
   }
-  const segarkan = () => { const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); Object.assign(RENTAL, { booking: d.rental?.booking, batasJam: d.rental?.batasJam ?? RENTAL.batasJam }); batalLewat(); } return d; };
+  const segarkan = () => { if (SERVER) return null; const d = Simpanan.baca(); if (d?.booking) { BOOKING.splice(0, BOOKING.length, ...d.booking); Object.assign(RENTAL, { booking: d.rental?.booking, batasJam: d.rental?.batasJam ?? RENTAL.batasJam }); batalLewat(); } return d; };
   const galat = (id, teks) => { $(id).textContent = teks; $(id).hidden = !teks; };
   const tahap = selesai => { $('pIsi').hidden = selesai; $('pSelesai').hidden = !selesai; };
   $('kirim').addEventListener('click', e => {
@@ -156,22 +157,37 @@
     const m = aktif(), nama = (s.nama || '').trim(), telp = nomorBenar(s.telp);
     galat('gNama', nama ? '' : T('Isi nama kamu.')); galat('gTelp', telp ? '' : T('Nomornya belum benar. Contoh: 0812 3456 7890.')); galat('gPesan', '');
     if (!nama || !telp) { e.preventDefault(); return $(nama ? 'pTelp' : 'pNama').focus(); }
-    const d = segarkan();
-    if (BOOKING.some(b => b.kode === calon)) calon = kodeBaru();
-    const lama = permintaanku(m), kode = lama?.kode || calon;
-    const isi = { mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), harga: m.harga, tarifSopir: RENTAL.sopirPerHari || 0, nama, telp };
-    isi.dp = hitungDp(totalSewa(isi));
-    const catat = t => ({ w: new Date().toISOString(), t });
-    if (lama) { if (Object.keys(isi).some(k => lama[k] !== isi[k])) { Object.assign(lama, isi); lama.riwayat.push(catat('Customer mengubah permintaan di website')); } }
-    else BOOKING.push({ id: kode, kode, mobil: m.id, mobilNama: `${m.merek} ${m.nama}`, ...isi, status: 'masuk', dibuat: new Date().toISOString(), batas: batasBaru(), dibayar: 0, riwayat: [catat('Permintaan masuk dari website')] });
-    if (!Simpanan.tulis({ ...(d || Simpanan.isi()), booking: BOOKING })) { e.preventDefault(); if (!lama) BOOKING.pop(); return galat('gPesan', T('Permintaannya gagal tersimpan. Coba lagi.')); }
-    if (!lama) { milik.push(kode); try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {} }
+    const isi = { mobil: m.id, mulai: s.mulai, hari: s.hari, sopir: pakaiSopir(m), nama, telp };
+    if (SERVER) { e.preventDefault(); return kirimServer(m, isi); }
+    const d = segarkan(), lama = permintaanku(m), h = Perintah.minta(isi, lama);
+    if (h.salah) { e.preventDefault(); return galat('gPesan', T(h.salah)); }
+    if (!Simpanan.tulis({ ...d, booking: BOOKING })) { e.preventDefault(); if (!lama) BOOKING.pop(); return galat('gPesan', T('Permintaannya gagal tersimpan. Coba lagi.')); }
+    if (!lama) { milik.push(h.booking.kode); try { localStorage.setItem('kode-sewa', JSON.stringify(milik.slice(-20))); } catch {} }
     tampil(); // tautan yang dibuka memakai kode yang sama
-    $('pKode').textContent = kode;
-    $('pBatas').textContent = T('Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.', { n: new Date(BOOKING.find(b => b.kode === kode).batas).toLocaleString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }); $('pUlang').href = $('pLanjut').href;
-    calon = kodeBaru();
-    setTimeout(() => { tahap(true); $('pUlang').focus(); }); // setelah tautannya terbuka
+    terkirim(h.booking);
   });
+  function terkirim(b) {
+    $('pKode').textContent = b.kode;
+    $('pBatas').textContent = b.batas ? T('Konfirmasi DP paling lambat {n}. Lewat dari itu, booking batal otomatis.', { n: new Date(b.batas).toLocaleString(inggris ? 'en-GB' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : '';
+    $('pUlang').href = $('pLanjut').href;
+    setTimeout(() => { tahap(true); $('pUlang').focus(); }); // setelah tautannya terbuka
+  }
+  // Server memberi kodenya, baru WhatsApp dibuka. Tab kosongnya dibuka dulu saat diklik supaya tidak diblokir peramban.
+  // Kalau tetap diblokir, tombol Buka WhatsApp ada di layar berikutnya.
+  let mengirim = false;
+  async function kirimServer(m, isi) {
+    if (mengirim) return;
+    mengirim = true; $('pLanjut').setAttribute('aria-disabled', 'true');
+    const tab = window.open('', '_blank');
+    let h; try { const r = await fetch('api/permintaan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...isi, kunci: punya.find(x => x.mobil === m.id)?.kunci }) }); h = await r.json(); } catch { h = { salah: 'Permintaannya gagal terkirim. Cek internet, lalu coba lagi.' }; }
+    mengirim = false; $('pLanjut').removeAttribute('aria-disabled');
+    if (h.salah) { tab?.close(); return galat('gPesan', T(h.salah)); }
+    punya = [...punya.filter(x => x.mobil !== m.id), { mobil: m.id, kode: h.kode, kunci: h.kunci }].slice(-20);
+    try { localStorage.setItem('sewa-server', JSON.stringify(punya)); } catch {}
+    tampil();
+    if (tab) { tab.opener = null; tab.location = $('pLanjut').href; }
+    terkirim(h);
+  }
   addEventListener('storage', e => { if (e.key === Simpanan.kunci) { segarkan(); tampil(); } });
   const ubahSewa = () => { tampil(); simpan(); };
 

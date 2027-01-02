@@ -21,19 +21,20 @@ Foto mobil contoh berlisensi CC BY-SA 4.0. Selama masih dipakai, kredit foto di 
 
 `panel.html` mengatur mobil, jadwal, logo pelanggan, dan data rental. Tombol power di menu menyalakan atau mematikan sistem booking (`RENTAL.booking`). Kalau mati, website menjadi katalog biasa dengan WhatsApp.
 
-- Versi sekarang adalah contoh: semua perubahan disimpan di peramban (`simpanan.js`, `localStorage`), dan login belum ada. Untuk dipakai rental, `Simpanan` harus diganti server dengan login.
+- Ada dua mode. **Contoh**: semua perubahan hanya disimpan di peramban (`localStorage`), tanpa login. **Server**: booking customer masuk ke panel dari perangkat mana pun, dan panel dikunci kata sandi. Mode server aktif begitu rahasia `SANDI_PANEL` diisi (lihat Pasang di Cloudflare).
+- Semua perubahan lewat `perintah.js`, yang dijalankan di peramban pada mode contoh dan di server pada mode server. Jadi aturannya selalu sama.
 - `foto-otomatis.js` membuat foto hero, foto katalog, dan logo seragam di peramban. Modelnya u2netp dari rembg (`mesin/mobil.onnx`) dan dijalankan dengan onnxruntime-web 1.31.1 (MIT). Fitur ini perlu alamat http, jadi tidak jalan kalau `panel.html` dibuka langsung dari folder.
-- Template kosong: panel, Pengaturan, Mulai dari template kosong.
+- Template kosong: panel, Setting, Mulai dari template kosong (mode contoh saja).
 
 ### Alur booking
 
 Customer mengisi nama dan nomor WhatsApp di website > Permintaan baru (belum mengunci unit, urut sesuai waktu masuk) > Belum diserahkan (DP diterima, unit terkunci) > Disewa > Selesai. Bisa berhenti di Ditolak atau Dibatalkan, dan keduanya tetap tersimpan di riwayat.
 
-Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di `simpanan.js`. Server nanti harus memeriksa aturan yang sama, karena pemeriksaan di peramban bisa dilewati.
+Semua syarat pindah status ada di `aturan.js`, dan ketersediaan unit dihitung di `simpanan.js`. Server memakai file yang sama, karena pemeriksaan di peramban bisa dilewati. Harga dan DP juga dihitung ulang di server.
 
-Tiap mobil punya daftar `units` (plat, warna, catatan), dan tiap unit punya jadwal sendiri. Website tidak menutup mobil yang unitnya habis: permintaannya tetap masuk supaya admin bisa menawarkan mobil lain. Server nanti tidak boleh mengirim plat, catatan unit, dan data booking ke pengunjung website.
+Tiap mobil punya daftar `units` (plat, warna, catatan), dan tiap unit punya jadwal sendiri. Website tidak menutup mobil yang unitnya habis: permintaannya tetap masuk supaya admin bisa menawarkan mobil lain. Di mode server, plat, catatan unit, rekening, dan data booking tidak dikirim ke pengunjung. Di mode contoh semua isi `data.js` bisa dibaca siapa saja, jadi jangan isi data asli di sana sebelum server aktif.
 
-Permintaan dari website yang DP-nya tidak dikonfirmasi dalam `batasJam` jam dibatalkan otomatis (`batalLewat`). Booking yang dicatat admin sendiri tidak. Admin bisa mengaktifkan lagi kalau DP ternyata masuk terlambat. Di versi contoh ini terjadi saat website atau panel dibuka. Di server harus dijalankan terjadwal.
+Permintaan dari website yang DP-nya tidak dikonfirmasi dalam `batasJam` jam dibatalkan otomatis (`batalLewat`). Booking yang dicatat admin sendiri tidak. Admin bisa mengaktifkan lagi kalau DP ternyata masuk terlambat. Di mode contoh ini terjadi saat website atau panel dibuka. Di server jalan sendiri tepat waktu.
 
 Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa mengubah harga katalog.
 
@@ -43,4 +44,17 @@ Harga sewa, tarif sopir, dan DP bisa dinego per booking (aksi `nego`), tanpa men
 
 ## Pasang di Cloudflare
 
-Worker `karsa-rental` hanya berisi file statis. `alat/pasang.mjs` menyiapkan manifest dan mengunggah file; sesi unggah dan pemasangannya lewat API Cloudflare. Isi `url` di `data.js` dengan alamat website, lalu jalankan `node siapkan.mjs` sebelum memasang.
+Perlu Node.js dan akun Cloudflare. Website, server, dan datanya ada di satu Worker (`wrangler.jsonc`). Data disimpan di Durable Object.
+
+1. Ganti `name` di `wrangler.jsonc`. Satu rental, satu nama, supaya datanya terpisah.
+2. Isi `url` dan `zona` di `data.js`, lalu jalankan `node siapkan.mjs`.
+3. `npm install`, `npx wrangler login`, lalu `npm run pasang`. Sampai di sini website berjalan sebagai contoh.
+4. `npx wrangler secret put SANDI_PANEL`, isi kata sandi panjang (minimal 12 huruf). Booking dan login langsung aktif. Mengganti kata sandi mengeluarkan semua perangkat yang sedang masuk.
+
+Saat server pertama kali aktif, armada dan logo diambil dari `data.js`. Setelah diubah lewat panel, yang dipakai adalah isi panel. Warna, layanan, tujuan, dan tanya jawab tetap diatur di `data.js`.
+
+Judul halaman dan info Google dibuat oleh `siapkan.mjs`, jadi tidak ikut berubah kalau nama rental diganti di panel.
+
+Mencoba di komputer: buat file `.dev.vars` berisi `SANDI_PANEL=katasandi`, lalu `npm run coba`. Tes otomatis: `npm run tes`.
+
+`alat/pasang.mjs` adalah cara lama yang hanya memasang file statis, tanpa server.

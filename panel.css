@@ -142,3 +142,7 @@ summary{padding:6px 0;font-weight:600;cursor:pointer}details .kolom{margin-top:1
 }
 @media(max-width:460px){.dua:not(.tetap){grid-column:1/-1}.logos{grid-template-columns:1fr 1fr}.logos li{font-size:15px}.logos img{max-width:130px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:2s!important;transition:none!important}}
+
+/* Masuk dan keluar, hanya kalau servernya aktif. */
+.masuk form{display:grid;gap:14px;text-align:left}.masuk form[hidden]{display:none}.masuk form .utama{width:100%}
+button.lihatWeb{margin-top:0;border:0;background:none;text-align:left;text-decoration:underline}

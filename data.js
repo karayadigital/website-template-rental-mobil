@@ -29,6 +29,7 @@ const RENTAL = {
   peta: 'https://www.google.com/maps/place/Karaya+Digital/@-6.2464719,106.6832894,17z/data=!4m6!3m5!1s0x2e69fb301d92ef97:0xc5d896c64448f065!8m2!3d-6.2464719!4d106.6832894',
   instagram: '', // tanpa @
   jam: 'Buka 24 jam',
+  zona: 'Asia/Jakarta', // zona waktu rental: Asia/Jakarta, Asia/Makassar, atau Asia/Jayapura
   tentang: 'Sewa mobil harian dan bulanan untuk keluarga, perjalanan kantor, dan rombongan.',
 };
 

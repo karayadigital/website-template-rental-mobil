@@ -1,5 +1,6 @@
 // Penyimpanan data panel dan hitungan mobil yang kosong. Dipakai website dan panel.
-// Versi contoh menyimpan di peramban ini saja. Nanti diganti server, tanpa mengubah halaman lain.
+// Versi contoh menyimpan di peramban ini saja. Kalau servernya aktif, data.js sudah berisi data terbaru dari server dan KEADAAN (keadaan.js) terisi.
+const SERVER = typeof KEADAAN !== 'undefined' && !!KEADAAN;
 const BOOKING = [];
 // Jenis kendaraan yang bisa disewakan. kata dan en dipakai di tulisan website kalau armadanya hanya satu jenis.
 const JENIS = {
@@ -13,7 +14,8 @@ const jenisnya = m => JENIS[m?.jenis] ? m.jenis : 'mobil';
 const Tanggal = {
   iso: d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'),
   tambah: (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return Tanggal.iso(d); },
-  hariIni: () => Tanggal.iso(new Date()),
+  // Tanggal di kota rental, bukan di perangkat pembukanya atau di server.
+  hariIni: () => (Tanggal.format ||= new Intl.DateTimeFormat('en-CA', { timeZone: RENTAL.zona || 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' })).format(new Date()),
 };
 const Simpanan = {
   kunci: 'rental-panel-1',
@@ -22,14 +24,14 @@ const Simpanan = {
     Object.assign(RENTAL, d.rental);
     for (const m of d.mobil || []) { const awal = MOBIL.find(x => x.id === m.id)?.units; if (!m.units && awal?.length === m.unit) m.units = awal; }
     for (const [wadah, isi] of [[MOBIL, d.mobil], [PELANGGAN, d.pelanggan], [BOOKING, d.booking]]) if (Array.isArray(isi)) wadah.splice(0, wadah.length, ...isi);
-    MOBIL.forEach(rapikanMobil); BOOKING.forEach(rapikan); rapikanUnit(); batalLewat();
+    MOBIL.forEach(rapikanMobil); BOOKING.forEach(rapikan); rapikanUnit(); if (!SERVER) batalLewat();
     if (RENTAL.rekening) { RENTAL.norek ||= RENTAL.rekening; delete RENTAL.rekening; }
     delete RENTAL.dpJam;
     if (/sebelum batas itu/.test(RENTAL.pesanDp)) RENTAL.pesanDp = '';
   },
-  baca() { try { return JSON.parse(localStorage.getItem(this.kunci)); } catch { return null; } },
+  baca() { if (SERVER) return KEADAAN; try { return JSON.parse(localStorage.getItem(this.kunci)); } catch { return null; } },
   // false kalau penyimpanan penuh atau diblokir peramban.
-  tulis(d = this.isi()) { try { localStorage.setItem(this.kunci, JSON.stringify(d)); return true; } catch { return false; } },
+  tulis(d = this.isi()) { if (SERVER) return true; try { localStorage.setItem(this.kunci, JSON.stringify(d)); return true; } catch { return false; } },
   contohLagi() { try { localStorage.removeItem(this.kunci); } catch {} },
 };
 
@@ -80,7 +82,8 @@ const rapikan = (b, i) => {
 const pakaiBooking = () => RENTAL.booking !== false;
 const barisKursi = m => m.baris || ({ 2: [2], 4: [2, 2], 5: [2, 3], 6: [2, 2, 2], 7: [2, 3, 2], 8: [2, 3, 3], 15: [3, 3, 3, 3, 4] })[m.kursi] || [2, ...Array(Math.floor((m.kursi - 2) / 3)).fill(3), ...((m.kursi - 2) % 3 ? [(m.kursi - 2) % 3] : [])];
 
-{
+// Di server tidak ada halaman, jadi bagian ini dilewati.
+if (typeof document !== 'undefined') {
   MOBIL.forEach(rapikanMobil);
   const d = Simpanan.baca();
   if (d) Simpanan.pasang(d);

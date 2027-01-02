@@ -1,2 +1,7 @@
 alat/isnet.onnx
 __pycache__/
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+server/inti.js

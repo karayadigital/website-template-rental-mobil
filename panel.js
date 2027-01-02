@@ -11,14 +11,27 @@
 
   let waktuKabar;
   const kabar = s => { $('kabar').textContent = s; $('kabar').classList.add('ada'); clearTimeout(waktuKabar); waktuKabar = setTimeout(() => $('kabar').classList.remove('ada'), 3200); };
-  // Data terbaru dibaca dulu supaya perubahan dari tab lain tidak tertimpa. Hasil: true, atau alasan kenapa gagal.
-  const simpan = (ubah, pesan) => {
-    const d = Simpanan.baca(); if (d) Simpanan.pasang(d);
-    const lama = JSON.parse(JSON.stringify(Simpanan.isi())), salah = ubah();
-    if (typeof salah === 'string' && salah) { Simpanan.pasang(lama); tampil(); return salah; }
-    if (!Simpanan.tulis()) { Simpanan.pasang(lama); tampil(); kabar('Gagal menyimpan. Ruang versi contoh sudah penuh.'); return false; }
-    tampil(); kabar(pesan); return true;
+  // ---------- simpan ----------
+  // Tiap perubahan berupa [nama, data] yang dijalankan perintah.js: di server kalau servernya aktif, atau di peramban ini untuk versi contoh.
+  // Hasil: { ok, salah, id }.
+  let versi = '';
+  const pasangServer = h => { if (h.keadaan) { Simpanan.pasang(h.keadaan); versi = h.versi; } };
+  const hubungi = async (alamat, isi) => {
+    let r, h; try { r = await fetch('api/' + alamat, isi && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) }); h = await r.json(); } catch { return { salah: 'Tidak tersambung ke server. Cek internet, lalu coba lagi.' }; }
+    if (r.status === 401 && alamat !== 'masuk') { if (!$('panel').hidden) layarMasuk('Waktu masuknya sudah habis. Masuk lagi.'); return { salah: 'Masuk dulu.' }; }
+    return h;
   };
+  const simpan = async (perintah, pesan) => {
+    if (SERVER) { const h = await hubungi('perintah', { nama: perintah[0], data: perintah[1] }); pasangServer(h); if (!h.salah) { tampil(); kabar(pesan); } return { ok: !h.salah, salah: h.salah, id: h.id }; }
+    // Data terbaru dibaca dulu supaya perubahan dari tab lain tidak tertimpa.
+    const d = Simpanan.baca(); if (d) Simpanan.pasang(d);
+    const lama = JSON.parse(JSON.stringify(Simpanan.isi())), h = typeof perintah === 'function' ? (perintah(), { salah: '' }) : Perintah.jalankan(...perintah);
+    if (h.salah) { Simpanan.pasang(lama); tampil(); return { ok: false, salah: h.salah }; }
+    if (!Simpanan.tulis()) { Simpanan.pasang(lama); tampil(); return { ok: false, salah: 'Gagal menyimpan. Ruang versi contoh sudah penuh.' }; }
+    tampil(); kabar(pesan); return { ok: true, id: h.id };
+  };
+  // Untuk tombol tanpa formulir: alasan gagalnya tampil di kabar.
+  const langsung = async (...x) => { const h = await simpan(...x); if (!h.ok) kabar(h.salah); return h.ok; };
 
   const lambang = () => RENTAL.logo ? `<img src="${aman(RENTAL.logo)}" alt="${aman(RENTAL.nama)}">` : `${RENTAL.tanda ? `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${aman(RENTAL.tanda)}"/></svg>` : ''}<span>${aman(RENTAL.nama)}</span>`;
   const gambarKecil = m => !m ? '<span class="tanpa"></span>' : m.fotoKatalog || m.foto ? `<img src="${aman(m.fotoKatalog || m.foto)}" alt="">` : `<span class="tanpa">${gambarMobil(m)}</span>`;
@@ -121,12 +134,14 @@
   };
   const kirimForm = (f, jalan, pesan, sesudah) => {
     f.noValidate = true;
-    f.onsubmit = e => {
+    f.onsubmit = async e => {
       e.preventDefault();
-      const hasil = simpan(jalan, pesan);
-      if (hasil === true) return sesudah();
+      const tombol = f.querySelector('.bawah .utama'); if (tombol.disabled) return; tombol.disabled = true;
+      const hasil = await simpan(jalan(), pesan); tombol.disabled = false;
+      if (!f.isConnected) return;
+      if (hasil.ok) return sesudah(hasil.id);
       f.querySelector('.galat')?.remove();
-      f.querySelector('.bawah').insertAdjacentHTML('beforebegin', `<p class="salah galat" role="alert">${aman(hasil || 'Gagal menyimpan.')}</p>`);
+      f.querySelector('.bawah').insertAdjacentHTML('beforebegin', `<p class="salah galat" role="alert">${aman(hasil.salah)}</p>`);
       f.querySelector('.galat').scrollIntoView({ block: 'nearest' });
     };
   };
@@ -136,7 +151,7 @@
     const f = buka(`${j} ${aman(b.kode)}`, isi(b), `<button type="button" class="biasa" data-booking="${aman(id)}">Kembali</button><button class="utama">${tombol}</button>`);
     if (aksi === 'ubah') pantau(f, b);
     if (aksi === 'nego') { f.oninput = () => { const x = totalSewa({ ...b, ...isiNego() }); $('hitungan').textContent = x > 0 ? `Total ${rp(totalSewa(b))} jadi ${rp(x)}.${b.status === 'masuk' ? ` DP ${rp(v('dp') ? angka('dp') : hitungDp(x))}.` : ` Sisa ${rp(Math.max(0, x - b.dibayar))}.`}` : 'Isi semua angkanya. Potongan tidak boleh melebihi total.'; }; f.oninput(); }
-    kirimForm(f, () => Aturan.jalankan(id, aksi, data()), pesan, () => detail(id));
+    kirimForm(f, () => ['booking', { id, aksi, data: data() }], pesan, () => detail(id));
   }
   // Ketersediaan dan total langsung terlihat sebelum disimpan.
   function pantau(f, b) {
@@ -159,7 +174,7 @@
     const f = buka('Catat booking', `<div class="kolom"><label class="semua" for="a-jenis">Keperluan<select id="a-jenis"><option value="sewa">Disewa</option><option value="servis">Servis atau tidak bisa dipakai</option></select></label>${jadwalIsian({ mobil: MOBIL[0]?.id })}<label class="semua" for="a-unit" id="kotakUnit" hidden>Unit<select id="a-unit"></select></label><div class="dua" id="kotakHarga">${teks('harga', 'Harga per hari <small>(bisa hasil nego)</small>', '', 'type="number" min="1" step="1"', '')}</div><div class="dua" id="kotakTarif">${teks('tarif', 'Tarif sopir per hari <small>(bisa hasil nego)</small>', RENTAL.sopirPerHari || 0, 'type="number" min="0" step="1"', '')}</div>${teks('nama', '<span id="labelNama">Nama penyewa</span>', '', 'maxlength="80"')}<div class="dua" id="kotakTelp">${teks('telp', 'Nomor WhatsApp', '', 'inputmode="tel" placeholder="0812..."', '')}</div></div><p id="hitungan" role="status"></p>`, '<button type="button" class="biasa" data-tutup>Batal</button><button class="utama">Simpan</button>');
     pantau(f);
     $('a-jenis').onchange = () => { const s = v('jenis') === 'servis'; $('kotakSopir').hidden = $('kotakTelp').hidden = $('kotakHarga').hidden = s; $('kotakUnit').hidden = !s; $('labelNama').textContent = s ? 'Keterangan' : 'Nama penyewa'; f.oninput(); };
-    let d; kirimForm(f, () => Aturan.buat(d = { ...isiJadwal(), unit: v('jenis') === 'servis' ? v('unit') : '', harga: angka('harga'), tarifSopir: angka('tarif'), jenis: v('jenis'), nama: v('nama'), telp: v('telp') }), 'Tersimpan. Website ikut berubah.', () => detail(d.id));
+    kirimForm(f, () => ['buat', { ...isiJadwal(), unit: v('jenis') === 'servis' ? v('unit') : '', harga: angka('harga'), tarifSopir: angka('tarif'), jenis: v('jenis'), nama: v('nama'), telp: v('telp') }], 'Booking tersimpan.', id => detail(id));
   }
 
   // ---------- halaman ----------
@@ -226,7 +241,7 @@
         <section class="blok"><h2>DP dan rekening</h2><div class="kolom">${i('bank', 'Nama bank', 'maxlength="40" placeholder="BCA"')}${i('norek', 'Nomor rekening', 'inputmode="numeric" maxlength="40" pattern="[\\d\\s.\\-]+"')}${i('atasNama', 'Atas nama', 'maxlength="60"', 'semua')}${i('dpPersen', 'DP dari total sewa <small>(persen)</small>', 'type="number" min="10" max="100" required')}${i('batasJam', 'Batal otomatis setelah <small>(jam)</small>', 'type="number" min="1" max="72" required')}</div><p class="kecil" style="margin-top:12px">Permintaan dari website yang DP-nya belum dibayar dalam waktu itu batal otomatis, lalu giliran pindah ke customer berikutnya. Harga, tarif, dan DP yang baru hanya berlaku untuk booking berikutnya.</p></section>
         <section class="blok"><h2>Pesan WhatsApp ke customer</h2><div class="kolom">${[['pesanDp', 'Pesan minta DP'], ['pesanJadi', 'Pesan booking diterima']].map(([k, n]) => `<label class="dua" for="r-${k}">${n}<textarea id="r-${k}" name="${k}" rows="12" maxlength="1200">${aman(RENTAL[k] || PESAN_AWAL[k])}</textarea></label>`).join('')}</div><p class="kecil" style="margin-top:12px">Kata dalam kurung kurawal diisi otomatis: {nama}, {mobil}, {tanggal}, {kode}, {total}, {dp}, {rekening}, {batas}, {dibayar}, {sisa}, {pengemudi}, {rental}. Kosongkan kotaknya untuk kembali ke pesan awal.</p></section>
         <button class="utama">Simpan pengaturan</button></form>
-        <section class="blok" style="margin-top:28px"><h2>Isi template</h2><p class="kecil" style="margin-bottom:12px">Untuk rental baru, mulai dari template kosong lalu isi datanya sendiri.</p><div class="tombol" style="justify-content:flex-start"><button type="button" class="biasa" id="kosongkan">Mulai dari template kosong</button><button type="button" class="biasa" id="contoh">Kembalikan data contoh</button></div></section>`;
+${SERVER ? '' : `<section class="blok" style="margin-top:28px"><h2>Isi template</h2><p class="kecil" style="margin-bottom:12px">Untuk rental baru, mulai dari template kosong lalu isi datanya sendiri.</p><div class="tombol" style="justify-content:flex-start"><button type="button" class="biasa" id="kosongkan">Mulai dari template kosong</button><button type="button" class="biasa" id="contoh">Kembalikan data contoh</button></div></section>`}`;
     }],
   };
 
@@ -290,19 +305,19 @@
     };
     seret($('kotakFoto'));
     lihat();
-    if (ada) $('mHapus').onclick = () => { const s = Aturan.cekHapus(m.id); if (s) return galatMobil(s); yakin(`Hapus ${aman(judul(m))}?`, 'Kendaraan hilang dari katalog dan tidak bisa dikembalikan. Riwayat booking lamanya tetap ada. Kalau cuma sementara, pakai Sembunyikan.', 'Hapus kendaraan', () => { const s = simpan(() => { const s = Aturan.cekHapus(m.id); if (s) return s; MOBIL.splice(MOBIL.findIndex(x => x.id === m.id), 1); }, 'Kendaraan dihapus.'); if (typeof s === 'string') kabar(s); }); };
+    if (ada) $('mHapus').onclick = () => { const s = Aturan.cekHapus(m.id); if (s) return galatMobil(s); yakin(`Hapus ${aman(judul(m))}?`, 'Kendaraan hilang dari katalog dan tidak bisa dikembalikan. Riwayat booking lamanya tetap ada. Kalau cuma sementara, pakai Sembunyikan.', 'Hapus kendaraan', () => langsung(['hapusMobil', { id: m.id }], 'Kendaraan dihapus.')); };
     const galatMobil = s => { f.querySelector('.galat')?.remove(); f.querySelector('.bawah').insertAdjacentHTML('beforebegin', `<p class="salah galat" role="alert">${aman(s)}</p>`); f.querySelector('.galat').scrollIntoView({ block: 'nearest' }); };
-    f.onsubmit = e => {
-      e.preventDefault();
+    f.onsubmit = async e => {
+      e.preventDefault(); if (tombol.disabled) return;
       const v = id => $('m-' + id).value.trim(), a = id => +v(id) || undefined;
       if (!ada && !foto.foto) { $('hasilFoto').innerHTML = '<p class="salah" role="alert" style="margin-top:12px">Pilih foto kendaraannya dulu.</p>'; $('fotoMobil').focus(); return; }
       if ($('m-unggulan').checked && MOBIL.filter(x => x.unggulan && x.id !== m.id).length >= 3) { kabar('Sudah ada tiga kendaraan di beranda. Lepas salah satu dulu.'); return; }
-      const uk = [a('panjang'), a('lebar'), a('tinggi')], ganti = foto.foto !== m.foto;
+      const uk = [a('panjang'), a('lebar'), a('tinggi')];
       const data = { merek: v('merek'), nama: v('nama'), harga: +v('harga'), units: [...$('units').children].map(x => ({ id: x.dataset.unit, ...Object.fromEntries([...x.querySelectorAll('input')].map(y => [y.dataset.k, y.dataset.k === 'plat' ? y.value.trim().toUpperCase() : y.value.trim()])) })), jenis: jenis(), kursi: jenis() === 'motor' ? 2 : +v('kursi') || 2, koper: +v('koper') || 0, helm: jenis() === 'motor' ? +v('helm') || 0 : undefined, muatan: jenis() === 'truk' ? a('muatan') : undefined, transmisi: v('trans').split(','), bbm: v('bbm'), cocok: v('cocok'), wajibSopir: $('m-sopir').checked && !JENIS[jenis()].tanpaSopir, unggulan: $('m-unggulan').checked, mesin: a('mesin'), tenaga: a('tenaga'), tangki: a('tangki'), ukuran: uk.every(Boolean) ? uk : undefined, ...foto };
-      if (ganti) data.kredit = undefined;
-      if (data.kursi !== m.kursi || data.jenis !== jenisnya(m)) data.baris = undefined;
-      const hasil = simpan(() => { const x = cari(m.id), s = Aturan.cekUnits(m.id, data.units); if (s) return s; if (ada && !x) return 'Kendaraan ini sudah dihapus.'; if (x) Object.assign(x, data); else MOBIL.push({ id: 'm-' + baru(), ...data }); }, 'Kendaraan tersimpan. Website ikut berubah.');
-      if (hasil === true) kotak.close(); else galatMobil(hasil || 'Gagal menyimpan. Ruang versi contoh sudah penuh.');
+      tombol.disabled = true;
+      const hasil = await simpan(['mobil', { ...data, id: m.id }], 'Kendaraan tersimpan. Website ikut berubah.'); tombol.disabled = false;
+      if (!f.isConnected) return;
+      if (hasil.ok) kotak.close(); else galatMobil(hasil.salah);
     };
   }
 
@@ -315,6 +330,7 @@
     $('logo').innerHTML = $('logoMasuk').innerHTML = lambang();
     $('menu').innerHTML = Object.entries(HALAMAN).filter(([k]) => perluJadwal() || !['hari-ini', 'booking', 'jadwal'].includes(k)).map(([k, [nama, ikon]]) => `<a href="#${k}"${k === h ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ikon}"/></svg>${nama}${k === 'booking' && n ? `<b aria-label="${n} permintaan baru">${n}</b>` : ''}</a>`).join('');
     if (!perluJadwal() && ['hari-ini', 'booking', 'jadwal'].includes(h)) { history.replaceState(null, '', '#mobil'); return tampil(); }
+    document.title = `${n ? `(${n}) ` : ''}Panel ${RENTAL.nama}`;
     $('daya').ariaChecked = pakaiBooking();
     $('daya').querySelector('small').textContent = pakaiBooking() ? 'Menyala' : 'Mati, katalog saja';
     $('isi').innerHTML = HALAMAN[h][2]();
@@ -328,10 +344,10 @@
     $('unggahLogo').onchange = async e => {
       const jadi = [], gagal = [];
       for (const file of [...e.target.files]) { try { jadi.push({ nama: file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' '), logo: await FotoOtomatis.logo(file) }); } catch (x) { gagal.push(`${file.name}: ${x.message}`); } }
-      if (jadi.length) simpan(() => PELANGGAN.push(...jadi), `${jadi.length} logo ditambahkan dan diseragamkan.`);
+      if (jadi.length) await langsung(['tambahLogo', { logo: jadi }], `${jadi.length} logo ditambahkan dan diseragamkan.`);
       if (gagal.length) $('salahLogo').innerHTML = gagal.map(g => `<p class="salah" role="alert" style="margin-top:10px">${aman(g)}</p>`).join('');
     };
-    const c = $('buangContoh'); if (c) c.onclick = () => simpan(() => { const s = PELANGGAN.filter(p => !p.bentuk); PELANGGAN.splice(0, PELANGGAN.length, ...s); }, 'Logo contoh dihapus.');
+    const c = $('buangContoh'); if (c) c.onclick = () => langsung(['hapusLogoContoh'], 'Logo contoh dihapus.');
   }
   function pasangAturan() {
     const f = $('aturan');
@@ -339,17 +355,17 @@
       e.preventDefault();
       const d = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
       d.sopirPerHari = +d.sopirPerHari || 0; d.dpPersen = +d.dpPersen; d.batasJam = +d.batasJam; for (const k in PESAN_AWAL) if (d[k].replace(/\r/g, '') === PESAN_AWAL[k]) d[k] = ''; d.titik = d.titik.replace(/\s/g, '');
-      if (d.titik !== RENTAL.titik || d.alamat !== RENTAL.alamat) d.peta = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.titik || d.alamat);
-      simpan(() => Object.assign(RENTAL, d), 'Pengaturan tersimpan.');
+      langsung(['rental', d], 'Pengaturan tersimpan.');
     };
-    $('logoRental').onchange = async e => { try { const logo = await FotoOtomatis.logo(e.target.files[0], RENTAL.tombol); simpan(() => { RENTAL.logo = logo; }, 'Logo rental diganti.'); } catch (x) { kabar(x.message); } };
-    const b = $('buangLogo'); if (b) b.onclick = () => simpan(() => { RENTAL.logo = ''; }, 'Logo rental dihapus.');
-    $('kosongkan').onclick = () => yakin('Mulai dari template kosong?', 'Semua kendaraan, jadwal, logo pelanggan, dan data rental di versi contoh ini dihapus. Data contoh bisa dikembalikan, tapi yang kamu tambah sendiri tidak.', 'Kosongkan', () => { if (simpan(() => { MOBIL.length = PELANGGAN.length = BOOKING.length = 0; Object.assign(RENTAL, { nama: 'Nama Rental', perusahaan: '', kota: 'kotamu', wa: '', email: '', alamat: '', titik: '', peta: '', instagram: '', logo: '', tanda: '', bank: '', norek: '', atasNama: '', pesanDp: '', pesanJadi: '' }); }, 'Template sudah kosong. Isi data rental di sini.')) scrollTo(0, 0); });
+    $('logoRental').onchange = async e => { try { const logo = await FotoOtomatis.logo(e.target.files[0], RENTAL.tombol); langsung(['rental', { logo }], 'Logo rental diganti.'); } catch (x) { kabar(x.message); } };
+    const b = $('buangLogo'); if (b) b.onclick = () => langsung(['rental', { logo: '' }], 'Logo rental dihapus.');
+    if (SERVER) return; // isi awal untuk server diatur di data.js
+    $('kosongkan').onclick = () => yakin('Mulai dari template kosong?', 'Semua kendaraan, jadwal, logo pelanggan, dan data rental di versi contoh ini dihapus. Data contoh bisa dikembalikan, tapi yang kamu tambah sendiri tidak.', 'Kosongkan', async () => { if (await langsung(() => { MOBIL.length = PELANGGAN.length = BOOKING.length = 0; Object.assign(RENTAL, { nama: 'Nama Rental', perusahaan: '', kota: 'kotamu', wa: '', email: '', alamat: '', titik: '', peta: '', instagram: '', logo: '', tanda: '', bank: '', norek: '', atasNama: '', pesanDp: '', pesanJadi: '' }); }, 'Template sudah kosong. Isi data rental di sini.')) scrollTo(0, 0); });
     $('contoh').onclick = () => yakin('Kembalikan data contoh?', 'Semua perubahan di versi contoh ini diganti dengan data awal Karsa Rental.', 'Kembalikan', () => { Simpanan.contohLagi(); location.reload(); });
   }
 
   $('daya').onclick = () => {
-    const ubah = nyala => simpan(() => { RENTAL.booking = nyala; }, nyala ? 'Sistem booking menyala.' : 'Sistem booking mati. Website jadi katalog biasa.');
+    const ubah = nyala => langsung(['rental', { booking: nyala }], nyala ? 'Sistem booking menyala.' : 'Sistem booking mati. Website jadi katalog biasa.');
     if (!pakaiBooking()) return ubah(true);
     yakin('Matikan sistem booking?', 'Website jadi katalog biasa. Customer tetap bisa pesan lewat WhatsApp, tapi permintaannya tidak dicatat di panel.' + (adaAktif() ? ` Masih ada ${BOOKING.filter(b => Aturan.aktif(b) && b.status !== 'masuk').length} booking atau servis yang berjalan. Dashboard, Booking, dan Jadwal tetap tampil sampai semuanya selesai.` : ''), 'Matikan', () => ubah(false));
   };
@@ -363,8 +379,8 @@
     if ('bookingBaru' in d) bookingBaru();
     if (d.mobil) isiMobil(cari(d.mobil));
     if (d.aksi) tindak(d.id, d.aksi); else if (d.booking) detail(d.booking);
-    if (d.sembunyi) { const s = cari(d.sembunyi).sembunyi; simpan(() => { cari(d.sembunyi).sembunyi = !s; }, s ? 'Kendaraan tampil lagi di website.' : 'Kendaraan disembunyikan dari website.'); }
-    if (d.hapusLogo) simpan(() => PELANGGAN.splice(+d.hapusLogo, 1), 'Logo dihapus.');
+    if (d.sembunyi) { const s = cari(d.sembunyi).sembunyi; langsung(['sembunyi', { id: d.sembunyi, sembunyi: !s }], s ? 'Kendaraan tampil lagi di website.' : 'Kendaraan disembunyikan dari website.'); }
+    if (d.hapusLogo) langsung(['hapusLogo', { i: +d.hapusLogo, nama: PELANGGAN[d.hapusLogo].nama }], 'Logo dihapus.');
   });
   addEventListener('hashchange', () => { if (kotak.open) kotak.close(); tampil(); scrollTo(0, 0); $('isi').focus({ preventScroll: true }); });
   // Permintaan dari tab website lain langsung muncul, kecuali sedang mengisi sesuatu.
@@ -373,11 +389,34 @@
   // Yang lewat batas dibatalkan dan disimpan. Di versi server, ini dijalankan terjadwal walau panel tidak dibuka.
   const cekBatas = () => { const d = Simpanan.baca(), dulu = new Set((d?.booking || []).filter(b => b.otomatis).map(b => b.id)); if (d) Simpanan.pasang(d); const lewat = d ? BOOKING.filter(b => b.otomatis && !dulu.has(b.id)) : batalLewat(); if (lewat.length) { Simpanan.tulis(); kabar(lewat.length > 1 ? `${lewat.length} booking batal otomatis.` : `Booking ${lewat[0].kode} batal otomatis.`); } };
   // Batas DP dan pergantian hari ikut berubah walau panel dibiarkan terbuka.
-  setInterval(() => { cekBatas(); if (!kotak.open && !$('panel').hidden && ['hari-ini', 'booking', 'jadwal'].includes(kini()) && document.activeElement?.id !== 'cariBooking') tampil(); }, 60000);
+  setInterval(() => { if (SERVER) return; cekBatas(); if (!kotak.open && !$('panel').hidden && ['hari-ini', 'booking', 'jadwal'].includes(kini()) && document.activeElement?.id !== 'cariBooking') tampil(); }, 60000);
 
   const masuk = () => { $('masuk').hidden = true; $('panel').hidden = false; tampil(); };
-  $('tombolMasuk').onclick = () => { try { sessionStorage.setItem('panel-masuk', '1'); } catch {} masuk(); };
+  function layarMasuk(salah = '') { if (kotak.open) kotak.close(); $('panel').hidden = true; $('masuk').hidden = false; $('salahMasuk').textContent = salah; $('salahMasuk').hidden = !salah; $('sandi').focus(); }
   $('logoMasuk').innerHTML = lambang();
-  let sudah = false; try { sudah = sessionStorage.getItem('panel-masuk') === '1'; } catch {}
-  if (sudah) masuk();
+  if (SERVER) {
+    $('tombolMasuk').hidden = $('ketContoh').hidden = true; $('formMasuk').hidden = $('keluar').hidden = false;
+    $('formMasuk').onsubmit = async e => {
+      e.preventDefault(); const h = await hubungi('masuk', { sandi: $('sandi').value });
+      if (h.salah) return layarMasuk(h.salah);
+      $('sandi').value = ''; pasangServer(h); masuk();
+    };
+    $('keluar').onclick = async () => { const h = await hubungi('keluar', {}); if (h.salah) kabar(h.salah); else location.reload(); };
+    hubungi('panel').then(h => { if (h.keadaan) { pasangServer(h); masuk(); } });
+    // Permintaan baru dan perubahan dari perangkat lain muncul sendiri, kecuali sedang mengisi sesuatu.
+    const segarkan = async () => {
+      if (document.hidden || $('panel').hidden || kotak.open) return;
+      const dulu = new Set(permintaan().map(b => b.id)), h = await hubungi('panel?versi=' + versi);
+      if (!h.keadaan || kotak.open) return;
+      pasangServer(h);
+      const baru = permintaan().filter(b => !dulu.has(b.id)).length;
+      if (baru) kabar(`${baru} permintaan baru.`);
+      if (kini() !== 'pengaturan' && document.activeElement?.id !== 'cariBooking') tampil();
+    };
+    setInterval(segarkan, 20000); addEventListener('visibilitychange', segarkan);
+  } else {
+    $('tombolMasuk').onclick = () => { try { sessionStorage.setItem('panel-masuk', '1'); } catch {} masuk(); };
+    let sudah = false; try { sudah = sessionStorage.getItem('panel-masuk') === '1'; } catch {}
+    if (sudah) masuk();
+  }
 }
