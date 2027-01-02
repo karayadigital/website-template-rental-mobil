@@ -45,17 +45,16 @@ nav b{margin-left:auto;min-width:22px;padding:0 6px;border-radius:6px;background
 .blok>:not(h2,ul,.kepalaTabel,.gulir,.bulan){margin-inline:18px}
 .kosong{padding:22px 0;color:var(--redup)}
 
-/* ---------- papan unit ---------- */
-.papan{margin-bottom:16px;padding:16px 18px 18px;border-radius:10px;background:var(--bayang);color:#fff}
-.papanAtas{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.papanAtas ul{display:flex;flex-wrap:wrap;gap:4px 18px;color:#c6d1dd;font-size:14px}.papanAtas b{color:#fff}.papanAtas i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--p)}
-.papanIsi{display:flex;flex-wrap:wrap;gap:14px 26px}.papanIsi p{margin-bottom:6px;color:#c6d1dd;font-size:13px}.papanIsi>div>div{display:flex;flex-wrap:wrap;gap:6px}
-/* Kotaknya meniru plat nomor: dasar putih, tulisan hitam. Warna berarti unitnya sedang tidak bisa disewa. */
-.unitPlat{display:inline-grid;place-items:center;min-height:32px;padding:2px 10px;border:0;border-radius:4px;background:var(--p);color:var(--pt,#fff);font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-button.unitPlat:hover{filter:brightness(1.12)}.papan :focus-visible{outline-color:#fff}
+/* ---------- unit hari ini: angka dulu, daftarnya dibuka kalau diklik ---------- */
+.blok>.statUnit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-inline:0;border-top:1px solid var(--garis)}
+.statUnit button{display:grid;justify-items:start;gap:2px;padding:12px 18px 13px;border:0;border-right:1px solid var(--garis);border-bottom:3px solid transparent;background:none;text-align:left}.statUnit button:last-child{border-right:0}
+.statUnit button:hover:enabled{background:var(--abu)}.statUnit button[aria-expanded=true]{border-bottom-color:var(--aksi);background:var(--abu)}.statUnit button:disabled{cursor:default;color:var(--redup)}
+.statUnit b{font-size:22px;line-height:1.25;font-weight:700}.statUnit span{color:var(--redup);font-size:14px}.statUnit i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--p)}
+.daftarUnit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));column-gap:36px;padding:4px 18px 8px;border-top:1px solid var(--garis)}
+.daftarUnit li{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--garis)}.daftarUnit b{display:block;font-weight:600}.daftarUnit span{display:block;color:var(--redup);font-size:14px}.daftarUnit p{max-width:52%;font-size:14px;font-weight:500;text-align:right}
 
 /* ---------- status: satu warna untuk satu tahap di seluruh panel ---------- */
-.s-kosong{--p:#fff;--pt:#17212c}
+.s-kosong{--p:#8b97a3}
 .s-masuk{--s:#9a4a06;--m:#fdf1e3;--p:#c96a14}.s-jadi{--s:#1a54b8;--m:#e8f0fc;--p:#3b78dd}.s-jalan{--s:#146c36;--m:#e5f4ea;--p:#1f8a48}.s-servis{--s:#6230bd;--m:#f1ebfc;--p:#7f52d6}.s-selesai{--s:#3d4a57;--m:#eaeef2}.s-batal,.s-tolak{--s:#8c2037;--m:#f9e9ed}.s-awas{--s:#b3201a;--m:#fde9e7;--p:#d8362e}
 .status{display:inline-block;padding:1px 8px;border-radius:5px;background:var(--m,#eaeef2);color:var(--s);font-size:13px;font-weight:600;white-space:nowrap}
 .plat-no{display:inline-block;padding:0 7px;border:1px solid #8b97a3;border-radius:4px;background:#fff;font-size:13px;font-weight:600;line-height:20px;white-space:nowrap}
@@ -166,7 +165,7 @@ summary{padding:6px 0;font-weight:600;cursor:pointer}details .kolom{margin-top:1
   .utama,.biasa,.bahaya,.tolak{min-height:44px}input:not([type=checkbox],[type=radio],[type=file]),select,textarea{min-height:44px;font-size:16px}
   .alat input{width:100%!important}.atur{grid-template-columns:minmax(0,1fr)}
   .baris .tombol>*{flex:1}.armada .baris .tombol>*{flex:none}
-  .unitPlat{min-height:36px}.papanIsi{gap:14px 20px}
+  .blok>.statUnit{grid-template-columns:1fr 1fr}.statUnit button{border-right:0;border-top:1px solid var(--garis)}.statUnit button:nth-child(odd){border-right:1px solid var(--garis)}.statUnit button:first-child{grid-column:1/-1;border-right:0;border-top:0}.statUnit button:nth-child(odd):not(:first-child){border-right:0}.statUnit button:nth-child(even){border-right:1px solid var(--garis)}
   dialog form{padding:0 16px}dialog .atas,dialog .bawah{margin:0 -16px;padding-inline:16px}.bawah .utama{flex:1;min-width:max-content}.bawah .utama,.bawah .biasa,.bawah .bahaya{padding-inline:10px}
   .jadwal{min-width:1120px}.jadwal>div{grid-template-columns:112px repeat(var(--n),minmax(0,1fr))}.jadwal .nama{padding-left:14px}
 }
@@ -176,4 +175,3 @@ summary{padding:6px 0;font-weight:600;cursor:pointer}details .kolom{margin-top:1
 /* ---------- daftar panjang ---------- */
 .halaman{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:12px 0;font-size:14px}.halaman span{margin-right:auto;color:var(--redup)}.halaman b{margin:0;min-width:0;padding:0 6px;background:none;color:inherit;font-size:14px}.halaman button:disabled{opacity:.45;cursor:default}
 .blok>.halaman{border-top:1px solid var(--garis);margin-inline:0;padding-inline:18px}.lainnya{padding:12px 0}
-.papanIsi{max-height:min(440px,60vh);overflow-y:auto}

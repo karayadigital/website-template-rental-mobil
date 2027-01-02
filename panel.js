@@ -224,7 +224,15 @@
       // Papan unit: satu plat satu kotak, warnanya status hari ini.
       const keadaan = (m, u) => { const b = BOOKING.find(b => b.mobil === m.id && b.unit === u.id && ['jalan', 'servis'].includes(b.status) && b.mulai <= k) || BOOKING.find(b => b.mobil === m.id && tabrakan(b, u.id, k, Tanggal.tambah(k, 1))); return [b, !b ? 'kosong' : b.status === 'jalan' && kembali(b) < k ? 'awas' : b.status]; };
       const isiPapan = MOBIL.map(m => [m, m.units.map(u => [u, ...keadaan(m, u)])]), jumlah = s => isiPapan.flatMap(x => x[1]).filter(x => x[2] === s).length;
-      const papan = `<section class="papan"><div class="papanAtas"><h2>Unit hari ini</h2><ul>${[['kosong', 'Siap disewa'], ['jadi', 'Belum diserahkan'], ['jalan', 'Disewa'], ['awas', 'Telat kembali'], ['servis', 'Servis']].filter(([s]) => s === 'kosong' || jumlah(s)).map(([s, n]) => `<li><i class="s-${s}"></i>${n} <b>${jumlah(s)}</b></li>`).join('')}</ul></div><div class="papanIsi">${isiPapan.map(([m, d]) => `<div><p>${aman(judul(m))}</p><div>${d.map(([u, b, s]) => b ? `<button type="button" class="unitPlat s-${s}" data-booking="${aman(b.id)}" title="${aman(b.nama)}, ${Aturan.namaStatus(b)}">${aman(namaUnit(m, u))}</button>` : `<span class="unitPlat s-kosong">${aman(namaUnit(m, u))}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+      // Cukup angkanya dulu. Daftar unit baru dibuka kalau statusnya diklik, dan yang banyak dipotong 12 baris.
+      const STAT = [['kosong', 'Siap disewa'], ['jadi', 'Belum diserahkan'], ['jalan', 'Disewa'], ['awas', 'Telat kembali'], ['servis', 'Servis']], pilih = STAT.find(([s]) => s === saring.unit && jumlah(s));
+      const isiPilih = () => {
+        const d = pilih[0] === 'kosong'
+          ? isiPapan.map(([m, u]) => [m, u.filter(x => x[2] === 'kosong')]).filter(x => x[1].length).map(([m, u]) => `<li><div><b>${aman(judul(m))}</b><span>${u.length} dari ${m.units.length} unit siap</span></div><p>${u.map(x => aman(namaUnit(m, x[0]))).join(', ')}</p></li>`)
+          : isiPapan.flatMap(([m, u]) => u.filter(x => x[2] === pilih[0]).map(([unit, b]) => [b, `<li><div><button type="button" class="judulBaris" data-booking="${aman(b.id)}">${aman(judul(m))}</button><span>${aman(b.nama)}, ${b.status === 'jadi' ? `ambil ${b.mulai === k ? 'hari ini' : tglPendek(b.mulai)}` : `${servis(b) ? 'selesai' : 'kembali'} ${kembali(b) === k ? 'hari ini' : tglPendek(kembali(b))}`}</span></div><p>${aman(namaUnit(m, unit))}</p></li>`])).sort((a, b) => kembali(a[0]).localeCompare(kembali(b[0]))).map(x => x[1]);
+        return `<ul class="daftarUnit" id="daftarUnit">${(saring.unitSemua ? d : d.slice(0, 12)).join('')}</ul>${d.length > 12 ? `<p class="lainnya"><button type="button" class="biasa" data-unit-semua>${saring.unitSemua ? 'Tampilkan sedikit saja' : `Tampilkan semua, ${d.length}`}</button></p>` : ''}`;
+      };
+      const papan = `<section class="blok papan"><h2>Unit hari ini <small>${isiPapan.flatMap(x => x[1]).length} unit</small></h2><div class="statUnit">${STAT.map(([s, n]) => `<button type="button" class="s-${s}" data-unit="${s}" aria-expanded="${pilih?.[0] === s}"${jumlah(s) ? '' : ' disabled'}><b>${jumlah(s)}</b><span><i></i>${n}</span></button>`).join('')}</div>${pilih ? isiPilih() : ''}</section>`;
       const blok = (j, d) => d.length ? `<section class="blok"><h2>${j} <small>${d.length}</small></h2>${daftar(d.slice(0, 10), '')}${d.length > 10 ? `<p class="lainnya"><button type="button" class="biasa" data-saring="${d[0].status}">Lihat semua di Booking</button></p>` : ''}</section>` : '';
       const tugas = blok('Telat kembali', telat) + blok('Permintaan baru', minta) + blok('Diserahkan hari ini', serah) + blok('Kembali hari ini', balik);
       return kepala('Dashboard', hari, catatBaru()) + papan + (tugas || '<section class="blok"><p class="kosong">Tidak ada yang perlu dikerjakan sekarang. Permintaan baru dari website muncul di sini.</p></section>');
@@ -419,6 +427,8 @@ ${SERVER ? '' : `<section class="blok atur"><div><h2>Isi template</h2><p>Untuk r
     // Klik di mana saja pada baris booking membuka detailnya.
     const baris = e.target.closest('[data-baris]'); if (baris && !e.target.closest('button,a') && !getSelection().toString()) return detail(baris.dataset.baris);
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.unit) { saring.unit = saring.unit === d.unit ? '' : d.unit; saring.unitSemua = false; tampil(); document.querySelector(`[data-unit=${d.unit}]`)?.focus({ preventScroll: true }); }
+    if ('unitSemua' in d) { saring.unitSemua = !saring.unitSemua; tampil(); }
     if (d.hal) { nomorHal[d.hal] = +d.nomor; tampil(); scrollTo(0, 0); }
     if (d.saring) { saring.status = d.saring; nomorHal.booking = 1; saring.kata = ''; if (kini() === 'booking') tampil(); else location.hash = 'booking'; }
     if (d.ke) location.hash = d.ke;
